@@ -1,0 +1,78 @@
+# Blueprint Render — deploy backend Rimbun dalam satu klik.
+# Cara pakai: Render → New → Blueprint → pilih repo ini → isi env
+# bertanda "sync: false" (lihat PROD-ENV.txt / README) → Apply.
+services:
+  - type: web
+    name: rimbun-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      # --- Wajib diisi manual (secret / unik per aplikasi) ---
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SIGNING_SECRET
+        generateValue: true
+      # --- URL publik aplikasi (front-end) — isi setelah tahu URL Vercel ---
+      - key: APP_PUBLIC_URL
+        sync: false
+      - key: API_PUBLIC_URL
+        sync: false
+      # --- Firebase (lihat docs/GUIDE-FIREBASE.md) ---
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: FIREBASE_API_KEY
+        sync: false
+      - key: FIREBASE_AUTH_DOMAIN
+        sync: false
+      - key: FIREBASE_APP_ID
+        sync: false
+      - key: FIREBASE_SENDER_ID
+        sync: false
+      # --- Mode & admin ---
+      - key: AUTH_DEV_MODE
+        value: "false"
+      - key: ADMIN_USERNAMES
+        sync: false
+      # --- Redis opsional (tanpa ini: memori proses, cukup 1 instance) ---
+      - key: REDIS_URL
+        value: ""
+      # --- Logging ---
+      - key: PORT
+        value: "8080"
+      - key: RUST_LOG
+        value: "info,rimbun_api=debug"
+      # --- Media (opsional — isi bila fitur lampiran dipakai) ---
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      # --- Panggilan (opsional, isi bila sudah daftar) ---
+      - key: TURN_URL
+        value: ""
+      - key: TURN_USERNAME
+        value: ""
+      - key: TURN_CREDENTIAL
+        value: ""
+      - key: STUN_URL
+        value: "stun:stun.l.google.com:19302"
+      - key: LIVEKIT_URL
+        value: ""
+      - key: LIVEKIT_API_KEY
+        value: ""
+      - key: LIVEKIT_API_SECRET
+        value: ""
+      # --- Push (opsional) ---
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        value: "mailto:admin@example.com"
+      - key: FCM_SERVER_KEY
+        value: ""

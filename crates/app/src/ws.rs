@@ -75,6 +75,13 @@ async fn run_once(store: Store, token: String) {
 }
 
 fn ws_url(token: &str) -> String {
+    let base = crate::api::base();
+    // URL absolut dari meta (https://host/api) → wss://host/api/realtime
+    if base.starts_with("http://") || base.starts_with("https://") {
+        let ws_base = base.replacen("https://", "wss://", 1).replacen("http://", "ws://", 1);
+        return format!("{ws_base}/realtime?token={token}");
+    }
+    // Same-origin: ikuti protokol & host halaman.
     let loc = web_sys::window().and_then(|w| w.location());
     let (proto, host) = match loc {
         Some(l) => {
@@ -85,7 +92,7 @@ fn ws_url(token: &str) -> String {
         }
         None => ("ws".to_string(), "localhost:8080".to_string()),
     };
-    format!("{proto}://{host}/api/realtime?token={token}")
+    format!("{proto}://{host}{base}/realtime?token={token}")
 }
 
 // ---------------------------------------------------------------------------

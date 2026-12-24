@@ -7,7 +7,19 @@ use serde::Serialize;
 use std::cell::RefCell;
 use std::rc::Rc;
 
-const API: &str = "/api";
+/// Base API: dibaca dari <meta name="rimbun-api"> di index.html.
+/// Default "/api" (proxy same-origin — Cloudflare Worker / dev).
+/// Untuk hosting tanpa proxy (mis. Vercel), isi meta dengan URL absolut
+/// backend, contoh: https://rimbun-api.onrender.com/api
+fn api_base() -> String {
+    web_sys::window()
+        .and_then(|w| w.document())
+        .and_then(|d| d.query_selector("meta[name=rimbun-api]").ok().flatten())
+        .and_then(|m| m.get_attribute("content"))
+        .map(|c| c.trim().trim_end_matches('/').to_string())
+        .filter(|c| !c.is_empty())
+        .unwrap_or_else(|| "/api".to_string())
+}
 
 thread_local! {
     static TOKEN: RefCell<Option<String>> = const { RefCell::new(None) };
@@ -73,7 +85,8 @@ async fn send<B: Serialize, T: DeserializeOwned>(
     body: Option<B>,
     auth: bool,
 ) -> AResult<T> {
-    let mut req = gloo_net::http::Request::new(&format!("{API}{path}")).method(method);
+    let mut req =
+        gloo_net::http::Request::new(&format!("{}{path}", api_base())).method(method);
     if auth {
         if let Some(tok) = load_token() {
             req = req.header("Authorization", &format!("Bearer {tok}"));
@@ -400,6 +413,10 @@ pub fn urlencode(s: &str) -> String {
         }
     }
     out
+}
+
+pub fn base() -> String {
+    api_base()
 }
 
 /// Helper untuk membungkus closure error → pesan tampilan.

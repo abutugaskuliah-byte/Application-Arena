@@ -20,3 +20,7 @@ node_modules/
 
 # Docker / local data
 pgdata/
+
+# File environment produksi lokal (berisi secret — jangan pernah commit)
+PROD-ENV.txt
+.vercel/
