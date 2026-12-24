@@ -144,6 +144,11 @@ pub fn ContactsPage(store: Store) -> impl IntoView {
                             key=|c| c.profile.id.clone()
                             children=move |c| {
                                 let p = c.profile.clone();
+                                let p_msg = p.clone();
+                                let p_fav = p.clone();
+                                let p_blk = p.clone();
+                                let p_rep = p.clone();
+                                let is_fav = c.favorite;
                                 let store2 = store;
                                 view! {
                                     <div class="srow">
@@ -168,7 +173,7 @@ pub fn ContactsPage(store: Store) -> impl IntoView {
                                             aria-label=move || t(store2, "send_message")
                                             on:click=move |_| {
                                                 let store = store2;
-                                                let uname = p.username.clone();
+                                                let uname = p_msg.username.clone();
                                                 spawn_local(async move {
                                                     match api::create_private(&uname).await {
                                                         Ok(c) => {
@@ -195,8 +200,8 @@ pub fn ContactsPage(store: Store) -> impl IntoView {
                                             aria-label=move || t(store2, "favorite")
                                             on:click=move |_| {
                                                 let store = store2;
-                                                let uname = p.username.clone();
-                                                let fav = !c.favorite;
+                                                let uname = p_fav.username.clone();
+                                                let fav = !is_fav;
                                                 spawn_local(async move {
                                                     match api::set_favorite(&uname, fav).await {
                                                         Ok(_) => load(),
@@ -213,7 +218,7 @@ pub fn ContactsPage(store: Store) -> impl IntoView {
                                             aria-label=move || t(store2, "block")
                                             on:click=move |_| {
                                                 let store = store2;
-                                                let uname = p.username.clone();
+                                                let uname = p_blk.username.clone();
                                                 spawn_local(async move {
                                                     match api::block_user(&uname).await {
                                                         Ok(_) => {
@@ -233,8 +238,8 @@ pub fn ContactsPage(store: Store) -> impl IntoView {
                                             aria-label=move || t(store2, "report")
                                             on:click=move |_| {
                                                 let store = store2;
-                                                let uname = p.username.clone();
-                                                let uid = p.id.clone();
+                                                let uname = p_rep.username.clone();
+                                                let uid = p_rep.id.clone();
                                                 spawn_local(async move {
                                                     match api::report_user(
                                                         &uname,

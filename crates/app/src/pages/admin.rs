@@ -179,6 +179,8 @@ fn UsersTab(store: Store, err: RwSignal<Option<String>>) -> impl IntoView {
                         .to_string();
                     let role = u["role"].as_str().unwrap_or_default().to_string();
                     let status = u["status"].as_str().unwrap_or_default().to_string();
+                    let uid_sel = uid.clone();
+                    let uid_del = uid.clone();
                     view! {
                         <div class="srow wrap">
                             <div class="grow">
@@ -191,7 +193,6 @@ fn UsersTab(store: Store, err: RwSignal<Option<String>>) -> impl IntoView {
                                 class="mini"
                                 on:change=move |ev| {
                                     let store = store;
-                                    let uid = uid.clone();
                                     let action = event_target_value(&ev);
                                     if action.is_empty() {
                                         return;
@@ -209,7 +210,7 @@ fn UsersTab(store: Store, err: RwSignal<Option<String>>) -> impl IntoView {
                                             })
                                         };
                                         match api::patch::<_, serde_json::Value>(
-                                            &format!("/admin/users/{uid}"),
+                                            &format!("/admin/users/{uid_sel}"),
                                             body,
                                         )
                                         .await
@@ -233,7 +234,7 @@ fn UsersTab(store: Store, err: RwSignal<Option<String>>) -> impl IntoView {
                                 class="btn small danger"
                                 on:click=move |_| {
                                     let store = store;
-                                    let uid = uid.clone();
+                                    let uid = uid_del.clone();
                                     spawn_local(async move {
                                         if let Some(win) = web_sys::window() {
                                             if !win

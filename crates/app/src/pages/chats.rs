@@ -129,7 +129,9 @@ pub fn Sidebar(store: Store) -> impl IntoView {
                         key=|c| c.id.clone()
                         children=move |c| {
                             let cid = c.id.clone();
-                            let active = move || store.active_id.get().as_deref() == Some(cid.as_str());
+                            let cid_a = cid.clone();
+                            let cid_b = cid.clone();
+                            let cid_c = cid.clone();
                             let title = c
                                 .title
                                 .clone()
@@ -162,7 +164,7 @@ pub fn Sidebar(store: Store) -> impl IntoView {
                                 <div
                                     class=move || {
                                         let mut cls = "conv".to_string();
-                                        if active() {
+                                        if store.active_id.get().as_deref() == Some(cid_a.as_str()) {
                                             cls.push_str(" on");
                                         }
                                         if archived {
@@ -172,7 +174,7 @@ pub fn Sidebar(store: Store) -> impl IntoView {
                                     }
                                     on:click=move |_| {
                                         let store = store;
-                                        let cid = cid.clone();
+                                        let cid = cid_c.clone();
                                         spawn_local(async move {
                                             store.open_conversation(cid).await;
                                             store.route.set(crate::state::Route::Chats);
@@ -193,7 +195,12 @@ pub fn Sidebar(store: Store) -> impl IntoView {
                                         <div class="row">
                                             <span class="prev">{preview_line}</span>
                                             {move || {
-                                                let u = if active() { 0 } else { unread };
+                                                let is_active = store
+                                                    .active_id
+                                                    .get()
+                                                    .as_deref()
+                                                    == Some(cid_b.as_str());
+                                                let u = if is_active { 0 } else { unread };
                                                 if u > 0 {
                                                     view! { <span class="badge">{u}</span> }.into_any()
                                                 } else {

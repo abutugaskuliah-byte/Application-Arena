@@ -57,9 +57,18 @@ fn ChatInner(store: Store, conv_id: String) -> impl IntoView {
     let confirm_del = create_signal(Option::<(String, bool)>()); // (id, for_all)
     let show_info = create_signal(false);
 
+    // Salinan conv_id per penangkap (String tidak Copy).
+    let c_effect = conv_id.clone();
+    let c_memo = conv_id.clone();
+    let c_audio = conv_id.clone();
+    let c_video = conv_id.clone();
+    let c_for = conv_id.clone();
+    let c_menu = conv_id.clone();
+    let c_leave = conv_id.clone();
+
     // Muat percakapan saat berganti + daftarkan sinyal edit.
     create_effect(move |_| {
-        let id = conv_id.clone();
+        let id = c_effect.clone();
         register_edit_signal(editing);
         spawn_local(async move {
             store.open_conversation(id).await;
@@ -71,7 +80,7 @@ fn ChatInner(store: Store, conv_id: String) -> impl IntoView {
             .conversations
             .get()
             .into_iter()
-            .find(|c| c.id == conv_id)
+            .find(|cc| cc.id == c_memo)
     });
 
     let title = create_memo(move |_| {
@@ -153,7 +162,7 @@ fn ChatInner(store: Store, conv_id: String) -> impl IntoView {
                     aria-label=move || t(store, "audio_call")
                     on:click=move |_| {
                         let store = store;
-                        let cid = conv_id.clone();
+                        let cid = c_audio.clone();
                         spawn_local(async move {
                             crate::rtc::start_call(store, cid, "audio").await;
                         });
@@ -167,7 +176,7 @@ fn ChatInner(store: Store, conv_id: String) -> impl IntoView {
                     aria-label=move || t(store, "video_call")
                     on:click=move |_| {
                         let store = store;
-                        let cid = conv_id.clone();
+                        let cid = c_video.clone();
                         spawn_local(async move {
                             crate::rtc::start_call(store, cid, "video").await;
                         });
@@ -243,7 +252,7 @@ fn ChatInner(store: Store, conv_id: String) -> impl IntoView {
                                     store=store
                                     m=m
                                     mine=mine
-                                    conv_id=conv_id.clone()
+                                    conv_id=c_for.clone()
                                     editing=editing
                                     reply_target=reply_target
                                     menu_for=menu_for
@@ -271,7 +280,7 @@ fn ChatInner(store: Store, conv_id: String) -> impl IntoView {
                     <div class="menu" on:click:stop_propagation=|_| {}>
                         <MsgMenuItems
                             store=store
-                            conv_id=conv_id.clone()
+                            conv_id=c_menu.clone()
                             menu_for=menu_for
                             reply_target=reply_target
                             confirm_del=confirm_del
@@ -320,6 +329,7 @@ fn ChatInner(store: Store, conv_id: String) -> impl IntoView {
                             let c = conv.get();
                             match c {
                                 Some(c) => {
+                                    let c_lv = c_leave.clone();
                                     view! {
                                         <div class="info-head">
                                             <Avatar
@@ -418,7 +428,7 @@ fn ChatInner(store: Store, conv_id: String) -> impl IntoView {
                                                             class="btn danger"
                                                             on:click=move |_| {
                                                                 let store = store;
-                                                                let cid = conv_id.clone();
+                                                                let cid = c_lv.clone();
                                                                 spawn_local(async move {
                                                                     match api::post::<serde_json::Value>(
                                                                         &format!(
@@ -525,11 +535,21 @@ fn MessageBubble(
     let my_reactions = m.my_reactions.clone();
     let reply_src = m.reply_to.clone();
     let created = m.created_at;
+    let read_by_peer = m.read_by_peer;
     let pending = false; // status pengiriman tidak disimpan server
 
     // Hari pemisah.
     let quick_emojis = ["👍", "❤️", "😂", "😮", "😢", "🙏"];
     let sender_name = m.sender_name.clone();
+    let m_reply = m.clone();
+    let id_edit = id.clone();
+    let id_rxn = id.clone();
+    let id_act = id.clone();
+    let id_menu = id.clone();
+    let id_quick = id.clone();
+    let id_show = id.clone();
+    let my_a = my_reactions.clone();
+    let my_q = my_reactions.clone();
 
     view! {
         <div class=move || format!("msg {} {}", if mine { "mine" } else { "theirs" }, if pending { " pending" } else { "" })>
@@ -557,12 +577,12 @@ fn MessageBubble(
                         .unwrap_or_else(|| view! { <></> })
                 }}
                 {move || {
-                    if editing.get() == Some(id.clone()) {
+                    if editing.get() == Some(id_edit.clone()) {
                         let cur = body.clone().unwrap_or_default();
                         view! {
                             <EditBox
                                 store=store
-                                msg_id=id.clone()
+                                msg_id=id_edit.clone()
                                 initial=cur
                                 conv_id=conv_id.clone()
                                 editing=editing
@@ -587,11 +607,11 @@ fn MessageBubble(
                     <span>{fmt_time(created)}</span>
                     {move || {
                         if mine {
-                            let check = if m.read_by_peer { "✓✓" } else { "✓" };
+                            let check = if read_by_peer { "✓✓" } else { "✓" };
                             view! {
                                 <span
                                     class=move || {
-                                        if m.read_by_peer { "rcpt seen" } else { "rcpt" }
+                                        if read_by_peer { "rcpt seen" } else { "rcpt" }
                                     }
                                 >
                                     {check}
@@ -622,6 +642,7 @@ fn MessageBubble(
                                     each=move || reactions.clone()
                                     key=|r| r.emoji.clone()
                                     children=move |r| {
+                                        let idr = id_rxn.clone();
                                         view! {
                                             <button
                                                 class=move || {
@@ -630,12 +651,12 @@ fn MessageBubble(
                                                 on:click=move |_| {
                                                     if r.reacted_by_me {
                                                         ws::send(&C2S::ReactionRemove {
-                                                            message_id: id.clone(),
+                                                            message_id: idr.clone(),
                                                             emoji: r.emoji.clone(),
                                                         });
                                                     } else {
                                                         ws::send(&C2S::ReactionAdd {
-                                                            message_id: id.clone(),
+                                                            message_id: idr.clone(),
                                                             emoji: r.emoji.clone(),
                                                         });
                                                     }
@@ -659,7 +680,7 @@ fn MessageBubble(
                     class="iconbtn"
                     title=move || t(store, "reply")
                     aria-label=move || t(store, "reply")
-                    on:click=move |_| reply_target.set(Some(m.clone()))
+                    on:click=move |_| reply_target.set(Some(m_reply.clone()))
                 >
                     "↩"
                 </button>
@@ -668,15 +689,14 @@ fn MessageBubble(
                     title="Reaksi"
                     aria-label="Reaksi"
                     on:click=move |_| {
-                        // reaksi cepat pertama
-                        if my_reactions.iter().any(|e| e == "👍") {
+                        if my_a.iter().any(|e| e == "👍") {
                             ws::send(&C2S::ReactionRemove {
-                                message_id: id.clone(),
+                                message_id: id_act.clone(),
                                 emoji: "👍".into(),
                             });
                         } else {
                             ws::send(&C2S::ReactionAdd {
-                                message_id: id.clone(),
+                                message_id: id_act.clone(),
                                 emoji: "👍".into(),
                             });
                         }
@@ -688,30 +708,31 @@ fn MessageBubble(
                     class="iconbtn"
                     title="Menu"
                     aria-label="Menu"
-                    on:click=move |_| menu_for.set(Some(id.clone()))
+                    on:click=move |_| menu_for.set(Some(id_menu.clone()))
                 >
                     "⋯"
                 </button>
             </div>
 
             // Menu reaksi cepat (muncul bersama menu_for pada pesan ini).
-            <Show when=move || menu_for.get().as_deref() == Some(id.as_str())>
+            <Show when=move || menu_for.get().as_deref() == Some(id_show.as_str())>
                 <div class="quick-react" on:click:stop_propagation=|_| {}>
                     <For
                         each=move || quick_emojis.to_vec()
                         key=|e| *e
                         children=move |e| {
+                            let idq = id_quick.clone();
                             view! {
                                 <button
                                     on:click=move |_| {
-                                        if my_reactions.iter().any(|x| x == e) {
+                                        if my_q.iter().any(|x| x == e) {
                                             ws::send(&C2S::ReactionRemove {
-                                                message_id: id.clone(),
+                                                message_id: idq.clone(),
                                                 emoji: e.to_string(),
                                             });
                                         } else {
                                             ws::send(&C2S::ReactionAdd {
-                                                message_id: id.clone(),
+                                                message_id: idq.clone(),
                                                 emoji: e.to_string(),
                                             });
                                         }
@@ -882,6 +903,8 @@ fn EditBox(
 ) -> impl IntoView {
     let _ = conv_id;
     let text = create_signal(initial);
+    let mid_key = msg_id.clone();
+    let mid_save = msg_id.clone();
     view! {
         <div class="editbox">
             <textarea
@@ -893,7 +916,7 @@ fn EditBox(
                         ev.prevent_default();
                         let v = text.get();
                         ws::send(&C2S::MessageEdit {
-                            message_id: msg_id.clone(),
+                            message_id: mid_key.clone(),
                             body: v,
                         });
                         editing.set(None);
@@ -916,7 +939,7 @@ fn EditBox(
                     on:click=move |_| {
                         let v = text.get();
                         ws::send(&C2S::MessageEdit {
-                            message_id: msg_id.clone(),
+                            message_id: mid_save.clone(),
                             body: v,
                         });
                         editing.set(None);
@@ -1058,6 +1081,17 @@ fn Composer(
     let file_input: NodeRef<html::Input> = create_node_ref();
     let reply = move || reply_target.get();
 
+    // Salinan conv_id per penangkap + salinan closure untuk dua pemakai.
+    let c_typing = conv_id.clone();
+    let c_send = conv_id.clone();
+    let c_rec = conv_id.clone();
+    let c_loc = conv_id.clone();
+    let c_poll = conv_id.clone();
+    let c_file = conv_id.clone();
+    let fi_a = file_input.clone();
+    let fi_b = file_input.clone();
+    let fi_c = file_input.clone();
+
     // Kirim typing indicator.
     let last_typed = create_rw_signal(0i64);
     let send_typing = move || {
@@ -1065,14 +1099,14 @@ fn Composer(
         if now - last_typed.get_untracked() > 1500 {
             last_typed.set(now);
             ws::send(&C2S::TypingStart {
-                conversation_id: conv_id.clone(),
+                conversation_id: c_typing.clone(),
             });
         }
     };
 
     let do_send = move |body: Option<String>, kind: &str, media: Option<serde_json::Value>| {
         let store = store;
-        let cid = conv_id.clone();
+        let cid = c_send.clone();
         let reply = reply_target.get_untracked().map(|m| m.id);
         let body = body.unwrap_or_else(|| text.get());
         if body.trim().is_empty() && media.is_none() {
@@ -1107,6 +1141,9 @@ fn Composer(
             busy.set(false);
         });
     };
+
+    let send1 = do_send.clone();
+    let send2 = do_send.clone();
 
     view! {
         {move || {
@@ -1155,7 +1192,7 @@ fn Composer(
                 on:keydown=move |ev| {
                     if ev.key() == "Enter" && !ev.shift_key() {
                         ev.prevent_default();
-                        do_send(None, "text", None);
+                        send1(None, "text", None);
                     }
                 }
             ></textarea>
@@ -1175,7 +1212,7 @@ fn Composer(
                         aria-label=move || t(store, "record_voice")
                         on:click=move |_| {
                             let store = store;
-                            let cid = conv_id.clone();
+                            let cid = c_rec.clone();
                             if recording.get_untracked() {
                                 recording.set(false);
                                 stop_recording(store, cid);
@@ -1192,7 +1229,7 @@ fn Composer(
                     class="send"
                     aria-label=move || t(store, "send")
                     disabled=busy
-                    on:click=move |_| do_send(None, "text", None)
+                    on:click=move |_| send2(None, "text", None)
                 >
                     "➤"
                 </button>
@@ -1211,19 +1248,19 @@ fn Composer(
                             "📷 " {t(store, "select_photo")}
                         </button>
                         <button on:click=move || {
-                                    if let Some(i) = file_input.get() { i.click(); }
+                                    if let Some(i) = fi_a.get() { i.click(); }
                                 }>
                             "🎬 " {t(store, "select_video")}
                         </button>
                         <button on:click=move || {
-                                    if let Some(i) = file_input.get() { i.click(); }
+                                    if let Some(i) = fi_b.get() { i.click(); }
                                 }>
                             "📄 " {t(store, "send_document")}
                         </button>
                         <button
                             on:click=move |_| {
                                 let store = store;
-                                let cid = conv_id.clone();
+                                let cid = c_loc.clone();
                                 store.sheet.set(Sheet::None);
                                 send_location(store, cid);
                             }
@@ -1233,7 +1270,7 @@ fn Composer(
                         <button
                             on:click=move |_| {
                                 store.sheet.set(Sheet::None);
-                                open_poll(store, conv_id.clone());
+                                open_poll(store, c_poll.clone());
                             }
                         >
                             "📊 " {t(store, "create_poll")}
@@ -1280,10 +1317,10 @@ fn Composer(
             node_ref=file_input
             style="display:none"
             on:change=move |_| {
-                let Some(input) = file_input.get() else { return };
+                let Some(input) = fi_c.get() else { return };
                 let Some(file) = input.files().and_then(|f| f.get(0)) else { return };
                 let store = store;
-                let cid = conv_id.clone();
+                let cid = c_file.clone();
                 store.sheet.set(Sheet::None);
                 input.set_value("");
                 upload_and_send(store, cid, file);
