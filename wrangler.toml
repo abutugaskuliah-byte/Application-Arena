@@ -1,0 +1,21 @@
+# =============================================================================
+# Cloudflare Pages — proyek statis front-end Rimbun (PWA).
+#
+# Deploy lokal :
+#   cd crates/app && trunk build --release   # hasil di crates/app/dist
+#   wrangler pages deploy crates/app/dist
+#
+# Atau hubungkan repo Git di Cloudflare Pages dengan:
+#   Build command : cd crates/app && trunk build --release
+#   Output dir    : crates/app/dist
+#   SPA routing   : aktifkan "Single Page Application (SPA)" rewrite
+#                   (atau sediakan dist/404.html -> index.html)
+# =============================================================================
+name = "rimbun"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "crates/app/dist"
+
+# Variabel yang dibutuhkan front-end (juga bisa diisi dari /api/config).
+# TIDAK menaruh secret di sini — API key Firebase bukan rahasia.
+[vars]
+API_BASE = "/api"

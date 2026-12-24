@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Rimbun — Chat &amp; Panggilan</title>
+  <meta name="description" content="Obrolan pribadi, grup, dan komunitas dengan panggilan suara & video — tenang, ringan, dan privat." />
+  <meta name="theme-color" content="#6B7F6E" />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="app.css" />
+  <link data-trunk rel="rust" />
+  <!-- Firebase Auth (wajib untuk login Google/HP) — hanya SDK auth, bukan logika aplikasi. -->
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script defer src="auth-bridge.js"></script>
+  <script defer src="push-bridge.js"></script>
+</head>
+<body>
+  <div id="app"></div>
+  <noscript>Rimbun membutuhkan JavaScript untuk berjalan (WebAssembly).</noscript>
+  <script>
+    // Pendaftaran service worker (PWA).
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch((e) =>
+          console.warn("SW gagal:", e)
+        );
+      });
+    }
+  </script>
+</body>
+</html>

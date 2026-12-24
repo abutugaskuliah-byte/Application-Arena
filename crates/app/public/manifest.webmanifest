@@ -1,0 +1,24 @@
+{
+  "name": "Rimbun — Chat & Panggilan",
+  "short_name": "Rimbun",
+  "description": "Obrolan pribadi, grup, dan komunitas dengan panggilan suara & video — tenang, ringan, dan privat.",
+  "lang": "id",
+  "dir": "ltr",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F4EFE8",
+  "theme_color": "#6B7F6E",
+  "categories": ["communication", "social", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ],
+  "shortcuts": [
+    { "name": "Obrolan Baru", "url": "./?action=new-chat", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Panggilan", "url": "./?action=calls", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

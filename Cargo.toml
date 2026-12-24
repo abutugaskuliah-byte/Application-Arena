@@ -1,0 +1,93 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/domain",
+    "crates/db",
+    "crates/realtime",
+    "crates/calls",
+    "crates/api",
+    "crates/app",
+]
+# Build default hanya back-end; front-end di-build terpisah (wasm32) lewat Trunk.
+default-members = ["crates/api"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["[NAMA_PENGEMBANG]"]
+repository = "https://github.com/[NAMA_PENGEMBANG]/rimbun"
+
+[workspace.dependencies]
+# --- bersama ---
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", features = ["serde", "wasmbind"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+thiserror = "2"
+anyhow = "1"
+tracing = "0.1"
+
+# --- back-end ---
+tokio = { version = "1", features = ["full"] }
+axum = { version = "0.8", features = ["ws", "macros"] }
+tower = "0.5"
+tower-http = { version = "0.6", features = ["cors", "trace", "compression-gzip", "compression-br", "limit"] }
+sqlx = { version = "0.8", default-features = false, features = [
+    "runtime-tokio-rustls",
+    "postgres",
+    "uuid",
+    "chrono",
+    "json",
+    "migrate",
+] }
+jsonwebtoken = "9"
+argon2 = "0.5"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+hmac = "0.12"
+sha1 = "0.10"
+sha2 = "0.10"
+hex = "0.4"
+base64 = "0.22"
+futures = "0.3"
+tokio-stream = "0.1"
+redis = { version = "0.27", features = ["tokio-comp", "connection-manager"] }
+web-push = "0.10"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+
+# --- front-end (wasm32) ---
+leptos = { version = "0.6", features = ["csr"] }
+leptos_router = { version = "0.6", features = ["csr"] }
+leptos_dom = "0.6"
+wasm-bindgen = "0.2"
+js-sys = "0.3"
+gloo-net = { version = "0.6", features = ["websocket", "json"] }
+gloo-timer = "0.3"
+console_error_panic_hook = "0.1"
+log = "0.4"
+wasm-logger = "0.3"
+web-sys = { version = "0.3", features = [
+    "Window", "Document", "Element", "HtmlElement", "HtmlInputElement",
+    "HtmlTextAreaElement", "HtmlSelectElement", "HtmlButtonElement", "HtmlAnchorElement",
+    "HtmlImageElement", "HtmlVideoElement", "AudioElement", "HtmlAudioElement",
+    "Event", "EventTarget", "EventSource", "KeyboardEvent", "MouseEvent", "UiEvent",
+    "MouseEvent", "FocusEvent", "InputEvent", "ChangeEvent", "SubmitEvent",
+    "Storage", "Location", "Navigator", "MediaQueryList",
+    "WebSocket", "MessageEvent", "CloseEvent",
+    "RtcPeerConnection", "RtcSessionDescription", "RtcSessionDescriptionInit",
+    "RtcIceCandidate", "RtcIceCandidateEvent", "RtcIceCandidateInit", "RtcTrackEvent",
+    "MediaStreamTrack", "MediaTrackEnabledConstraints", "RtcAnswerOptions",
+    "FormData", "File", "Blob", "BlobEvent", "MediaRecorder",
+    "Geolocation", "GeolocationPosition", "GeolocationPositionError", "PositionOptions",
+    "Clipboard", "HtmlScriptElement",
+    "RtcConfiguration", "RtcIceServer", "RtcSdpType", "RtcIceConnectionState",
+    "RtcIceGatheringState", "RtcSignalingState", "RtcDataChannel",
+    "RtcOfferOptions", "RtcRtpSender", "MediaStream", "MediaStreamConstraints", "MediaTrackConstraints",
+    "MediaDevices", "MediaRecorder", "MediaRecorderOptions", "BlobEvent",
+    "Geolocation", "Coordinates", "Position", "PositionOptions",
+    "Response", "Request", "RequestInit", "Headers", "AbortController", "AbortSignal",
+    "DomRect", "NodeList", "DomTokenList", "HtmlCollection",
+    "CssStyleDeclaration", "ShadowRoot", "Text", "Comment",
+    "Touch", "TouchList", "TouchList",
+    "Notification", "NotificationOptions", "NotificationPermission",
+] }

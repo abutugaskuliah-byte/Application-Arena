@@ -1,0 +1,11 @@
+[package]
+name = "rimbun-domain"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Aturan bisnis & tipe data bersama Rimbun (validasi username, pesan, DTO API, event WebSocket)"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true

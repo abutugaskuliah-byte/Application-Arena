@@ -1,0 +1,20 @@
+# =============================================================================
+# Cloudflare Worker (opsional) — proxy edge di depan Axum.
+#
+# Fungsi:
+#   1. Menyajikan aset PWA (bila Anda menaruh build di Worker assets).
+#   2. Meneruskan /api/* ke container Axum (API_PUBLIC_URL) — termasuk
+#      upgrade WebSocket untuk /api/realtime.
+#
+# Deploy:
+#   cd worker && wrangler deploy
+#   Set secret: wrangler secret put API_ORIGIN
+#   (contoh: https://api.example.com)
+# =============================================================================
+name = "rimbun-edge"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+# Ganti dengan URL asli Axum Anda (juga bisa lewat `wrangler secret`).
+[vars]
+API_ORIGIN = "http://localhost:8080"

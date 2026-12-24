@@ -1,0 +1,50 @@
+# Rimbun stack lokal: Postgres + Redis + API.
+# Pakai: docker compose up --build
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: rimbun
+      POSTGRES_PASSWORD: rimbun_local
+      POSTGRES_DB: rimbun
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rimbun"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://rimbun:rimbun_local@postgres:5432/rimbun
+      REDIS_URL: redis://redis:6379
+      JWT_SIGNING_SECRET: ganti-dengan-random-32-byte
+      FIREBASE_PROJECT_ID: project-anda
+      AUTH_DEV_MODE: "true"
+      APP_PUBLIC_URL: http://localhost:8080
+      API_PUBLIC_URL: http://localhost:8080
+      PORT: "8080"
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:

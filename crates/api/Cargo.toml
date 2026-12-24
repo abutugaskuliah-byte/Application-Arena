@@ -1,0 +1,42 @@
+[package]
+name = "rimbun-api"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Back-end Rimbun: Axum REST + WebSocket + signaling panggilan"
+
+[[bin]]
+name = "rimbun-api"
+path = "src/main.rs"
+
+[dependencies]
+rimbun-domain = { path = "../domain" }
+rimbun-db = { path = "../db" }
+rimbun-realtime = { path = "../realtime" }
+rimbun-calls = { path = "../calls" }
+
+tokio.workspace = true
+axum.workspace = true
+tower.workspace = true
+tower-http.workspace = true
+sqlx.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+anyhow.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+futures.workspace = true
+tokio-stream.workspace = true
+jsonwebtoken.workspace = true
+argon2.workspace = true
+reqwest.workspace = true
+hmac.workspace = true
+sha1.workspace = true
+sha2.workspace = true
+hex.workspace = true
+base64.workspace = true
+redis.workspace = true
+web-push.workspace = true

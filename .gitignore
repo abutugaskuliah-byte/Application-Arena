@@ -1,0 +1,22 @@
+# Rust
+target/
+**/*.rs.bk
+
+# Front-end build (Trunk)
+crates/app/dist/
+crates/app/.trunk/
+
+# Node (hanya untuk toolchain CSS/PWA)
+node_modules/
+
+# Environment & secrets — JANGAN PERNAH COMMIT
+.env
+.env.*
+!.env.example
+
+# Log & OS
+*.log
+.DS_Store
+
+# Docker / local data
+pgdata/
