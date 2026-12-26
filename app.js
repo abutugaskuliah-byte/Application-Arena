@@ -190,6 +190,13 @@ function nodeFromEvent(e){
   }
   return null;
 }
+function pinchMetrics(){
+  if(!S.activePointers) return null;
+  const ids = Object.keys(S.activePointers);
+  if(ids.length<2) return null;
+  const a = S.activePointers[ids[0]], b = S.activePointers[ids[1]];
+  return { dist: Math.hypot(a.x-b.x, a.y-b.y), mid: {x:(a.x+b.x)/2, y:(a.y+b.y)/2} };
+}
 function topmostSelected(){
   const set = {}; S.selected.forEach(function(id){ set[id]=true; });
   return S.selected.filter(function(id){
@@ -401,10 +408,29 @@ function initCanvas(){
 
   wrap.addEventListener('pointerdown', function(e){
     if(S.presenting) return;
+    if(e.target.closest && e.target.closest('.canvas-toolbar,.canvas-zoom,#commentCard')) return;
+    S.activePointers = S.activePointers || {};
+    S.activePointers[e.pointerId] = {x:e.clientX, y:e.clientY};
+    if(Object.keys(S.activePointers).length>=2 && e.pointerType!=='mouse'){
+      if(drag && drag.kind==='move' && drag.orig){
+        selectedNodes().forEach(function(n){ const o=drag.orig[n.id]; if(o){ n.x=o.x; n.y=o.y; } });
+      }
+      if(drag && (drag.kind==='create' || drag.kind==='createText')){
+        rebuildIndex();
+        const cn = findNode(drag.id); if(cn) removeNodeFromTree(cn);
+      }
+      document.getElementById('marquee').hidden = true;
+      const m = pinchMetrics();
+      drag = {kind:'pinch', lastDist: m?m.dist:0, lastMid: m?m.mid:{x:e.clientX,y:e.clientY}};
+      S.dragging = true;
+      try{wrap.setPointerCapture(e.pointerId);}catch(_){}
+      e.preventDefault();
+      return;
+    }
     if(e.button===1 || S.tool==='hand' || S.spaceDown){
       drag = {kind:'pan', sx:e.clientX, sy:e.clientY, pan0:{x:S.pan.x,y:S.pan.y}};
       S.dragging = true; wrap.classList.add('panning');
-      wrap.setPointerCapture(e.pointerId);
+      try{wrap.setPointerCapture(e.pointerId);}catch(_){}
       e.preventDefault(); return;
     }
     if(e.target.closest && e.target.closest('.comment-pin')){
@@ -418,14 +444,14 @@ function initCanvas(){
       const r = worldRect(n); const c={x:r.x+r.w/2, y:r.y+r.h/2};
       const wp = worldPos(e);
       drag = {kind:'rotate', id:id, cx:c.x, cy:c.y, startAng: Math.atan2(wp.y-c.y, wp.x-c.x)*180/Math.PI, rot0:n.rotation||0};
-      S.dragging=true; wrap.setPointerCapture(e.pointerId); e.preventDefault(); return;
+      S.dragging=true; try{wrap.setPointerCapture(e.pointerId);}catch(_){} e.preventDefault(); return;
     }
     if(e.target.classList && e.target.classList.contains('handle')){
       const id = e.target.dataset.forid; const n = findNode(id); if(!n) return;
       selectNode(id,false);
       drag = {kind:'resize', id:id, dir:e.target.dataset.dir, start:worldPos(e),
         orig:{x:n.x,y:n.y,w:n.w,h:n.h}};
-      S.dragging=true; wrap.setPointerCapture(e.pointerId); e.preventDefault(); return;
+      S.dragging=true; try{wrap.setPointerCapture(e.pointerId);}catch(_){} e.preventDefault(); return;
     }
     const wp = worldPos(e);
     if(S.tool==='comment'){
@@ -433,22 +459,22 @@ function initCanvas(){
       S.doc.comments = S.doc.comments||[]; S.doc.comments.push(c);
       pushHistory('Add comment'); renderAll();
       openCommentCard(c.id);
-      wrap.setPointerCapture(e.pointerId);
+      try{wrap.setPointerCapture(e.pointerId);}catch(_){}
       return;
     }
     if(S.tool==='path'){
-      if(e.button===0){ penAddPoint(wp); wrap.setPointerCapture(e.pointerId); }
+      if(e.button===0){ penAddPoint(wp); try{wrap.setPointerCapture(e.pointerId);}catch(_){} }
       return;
     }
     if(['frame','rect','ellipse','line'].indexOf(S.tool)!==-1){
       const n = newNodeForTool(S.tool, wp);
       drag = {kind:'create', id:n.id, tool:S.tool, start:wp, origX:n.x, origY:n.y};
-      S.dragging=true; wrap.setPointerCapture(e.pointerId); e.preventDefault(); return;
+      S.dragging=true; try{wrap.setPointerCapture(e.pointerId);}catch(_){} e.preventDefault(); return;
     }
     if(S.tool==='text'){
       const n = newNodeForTool('text', wp);
       drag = {kind:'createText', id:n.id, start:wp};
-      S.dragging=true; wrap.setPointerCapture(e.pointerId); e.preventDefault(); return;
+      S.dragging=true; try{wrap.setPointerCapture(e.pointerId);}catch(_){} e.preventDefault(); return;
     }
     /* move tool */
     const target = nodeFromEvent(e);
@@ -471,7 +497,7 @@ function initCanvas(){
         selectedNodes().forEach(function(n){ drag.orig[n.id]={x:n.x,y:n.y}; });
       }
       S.dragging = true;
-      wrap.setPointerCapture(e.pointerId);
+      try{wrap.setPointerCapture(e.pointerId);}catch(_){}
       renderAll();
       e.preventDefault();
       return;
@@ -479,11 +505,26 @@ function initCanvas(){
     /* empty canvas: marquee */
     drag = {kind:'marquee', start:wp, moved:false};
     S.dragging = true;
-    wrap.setPointerCapture(e.pointerId);
+    try{wrap.setPointerCapture(e.pointerId);}catch(_){}
   });
 
   wrap.addEventListener('pointermove', function(e){
+    if(S.activePointers && S.activePointers[e.pointerId]) S.activePointers[e.pointerId] = {x:e.clientX, y:e.clientY};
     if(!drag) return;
+    if(drag.kind==='pinch'){
+      const m = pinchMetrics();
+      if(m && drag.lastDist>0 && m.dist>0){
+        const r = wrapRect();
+        const midRel = {x:m.mid.x-r.left, y:m.mid.y-r.top};
+        const wx = (midRel.x - S.pan.x)/S.zoom, wy = (midRel.y - S.pan.y)/S.zoom;
+        S.zoom = clamp(S.zoom * (m.dist/drag.lastDist), 0.05, 8);
+        S.pan.x = midRel.x - wx*S.zoom;
+        S.pan.y = midRel.y - wy*S.zoom;
+        drag.lastDist = m.dist; drag.lastMid = m.mid;
+        renderCanvas();
+      }
+      return;
+    }
     const wp = worldPos(e);
     if(drag.kind==='pan'){
       S.pan.x = drag.pan0.x + (e.clientX-drag.sx);
@@ -584,6 +625,13 @@ function initCanvas(){
   });
 
   function endDrag(e){
+    if(S.activePointers) delete S.activePointers[e.pointerId];
+    if(drag && drag.kind==='pinch'){
+      drag = null; S.dragging = false;
+      document.getElementById('marquee').hidden = true;
+      wrap.classList.remove('panning');
+      return;
+    }
     if(!drag) return;
     const d = drag; drag = null; S.dragging = false;
     wrap.classList.remove('panning');
@@ -675,6 +723,7 @@ function initCanvas(){
       renderCanvas();
     }
   }, {passive:false});
+  wrap.addEventListener('contextmenu', function(e){ e.preventDefault(); });
 }
 
 /* ---------- keyboard ---------- */
@@ -904,6 +953,11 @@ function initTopbar(){
   document.getElementById('zoomOutBtn').addEventListener('click', function(){ zoomCenter(1/1.25); });
   document.getElementById('zoomFitBtn').addEventListener('click', zoomToFit);
 
+  const mlb = document.getElementById('mobileLeftBtn');
+  if(mlb) mlb.addEventListener('click', function(){ document.body.classList.toggle('left-open'); document.body.classList.remove('panel-open'); });
+  const mpb = document.getElementById('mobilePanelBtn');
+  if(mpb) mpb.addEventListener('click', function(){ document.body.classList.toggle('panel-open'); document.body.classList.remove('left-open'); });
+
   /* comments card */
   document.getElementById('ccClose').addEventListener('click', closeCommentCard);
   document.getElementById('ccSave').addEventListener('click', saveCommentCard);
@@ -1000,6 +1054,7 @@ function init(){
   function loop(now){ tickCollab(now); requestAnimationFrame(loop); }
   requestAnimationFrame(loop);
 
+  if('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('sw.js').catch(function(){}); }catch(e){} }
   window.addEventListener('beforeunload', saveLocalNow);
 }
 document.addEventListener('DOMContentLoaded', init);

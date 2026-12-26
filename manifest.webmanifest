@@ -1,0 +1,19 @@
+{
+  "name": "FigCraft — Interface design",
+  "short_name": "FigCraft",
+  "description": "Interface design and prototyping on an infinite canvas: frames, auto layout, components and variants, variables, prototype and Dev Mode. Works offline.",
+  "id": ".",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#333338",
+  "theme_color": "#2a2a2e",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "categories": ["design", "productivity"],
+  "lang": "en"
+}

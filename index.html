@@ -2,8 +2,16 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2a2a2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="FigCraft web: interface design and prototyping on an infinite canvas — frames, auto layout, components, variables, prototype and Dev Mode. Works offline, installable on Android.">
 <title>FigCraft — Interface design, rebuilt for the web</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111111'/%3E%3Cpath d='M10 23V9h12v4h-7v3h6v4h-6v3z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -12,6 +20,7 @@
   <!-- ======================= TOP BAR ======================= -->
   <header id="topbar">
     <div class="tb-left">
+      <button class="tb-icon mobile-only" id="mobileLeftBtn" title="Pages &amp; layers"><svg viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 2l6 3-6 3-6-3z"/><path d="M2 8l6 3 6-3M2 11l6 3 6-3"/></svg></button>
       <div class="logo" id="logoBtn" title="FigCraft — About &amp; run the upstream app">
         <svg viewBox="0 0 32 32" width="20" height="20"><rect width="32" height="32" rx="7" fill="#111"/><path d="M10 23V9h12v4h-7v3h6v4h-6v3z" fill="#fff"/></svg>
         <span class="logo-name">FigCraft</span>
@@ -140,6 +149,8 @@
         <button id="zoomInBtn" title="Zoom in">+</button>
         <button id="zoomFitBtn" title="Zoom to fit (Shift+1)">⤢</button>
       </div>
+
+      <button id="mobilePanelBtn" title="Design panel"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4h12M2 8h12M2 12h6"/><circle cx="11" cy="12" r="1.8" fill="currentColor" stroke="none"/></svg><span>Panel</span></button>
 
       <div id="commentCard" hidden>
         <div class="cc-head"><span>Comment</span><button id="ccClose">×</button></div>

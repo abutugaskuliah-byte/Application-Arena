@@ -36,6 +36,28 @@ JS/HTML/CSS, so it runs anywhere Node ≥ 18 does.
 Keyboard: `V H F R O L P T C` tools · `Ctrl/⌘+Z` undo · `Ctrl/⌘+D` duplicate ·
 `Ctrl/⌘+G` group · arrows nudge · `Shift+1` zoom to fit · `?` all shortcuts.
 
+## On Android (and other touch devices)
+
+FigCraft upstream ships native builds for macOS/Windows/Linux/FreeBSD and a
+WebAssembly web build — there is no native Android build. **This web version
+is the way to use FigCraft on Android**: open the served page in Chrome (or
+any modern mobile browser) and the editor runs full-screen under touch:
+
+- **Pinch with two fingers** to zoom around your fingertips, one-finger drag
+  to move layers (or pan with the Hand tool, hold to move between frames).
+- Double-tap a text layer to edit it; resize handles grow on touch devices.
+- On phone-width screens the left panel (Pages/Layers/Assets) becomes a
+  drawer behind the layers icon in the top-left, and the properties panel
+  becomes a drawer behind the **Panel** button (bottom-right).
+- It is an **installable PWA**: in Chrome's ⋮ menu choose *Install app* /
+  *Add to Home screen* — FigCraft then launches standalone from its own icon
+  and keeps working **offline** (service worker; the native app is offline
+  too), with your file autosaved on the device.
+
+For precise layout work a tablet or desktop is still nicer, but tweaking,
+presenting prototypes and handing off Dev Mode code all work fine from a
+phone.
+
 ## About the upstream FigCraft app
 
 FigCraft upstream is a native Rust application (workspace at
@@ -72,7 +94,8 @@ On your own machine, the links above give you the original app.
 | `seed.js` | Document model factories + the Ridgeline demo document |
 | `render.js` | Variable resolution, auto-layout engine, canvas/layers/assets rendering, prototype arcs, presenting, SVG export, CSS/React/SwiftUI codegen |
 | `panels.js` | Right-hand Design / Prototype / Dev Mode panels, modals |
-| `app.js` | State, undo history, canvas pointer tools, keyboard, menus, autosave |
+| `app.js` | State, undo history, canvas pointer/touch tools (incl. pinch), keyboard, menus, autosave |
+| `manifest.webmanifest`, `sw.js`, `assets/` | PWA install (Android home screen) + offline support |
 
 Documents are plain JSON (`.figcraft.json`): pages, a node tree
 (frame / rectangle / ellipse / text / line / vector path / instances),
