@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FigCraft — Interface design, rebuilt for the web</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111111'/%3E%3Cpath d='M10 23V9h12v4h-7v3h6v4h-6v3z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <!-- ======================= TOP BAR ======================= -->
+  <header id="topbar">
+    <div class="tb-left">
+      <div class="logo" id="logoBtn" title="FigCraft — About &amp; run the upstream app">
+        <svg viewBox="0 0 32 32" width="20" height="20"><rect width="32" height="32" rx="7" fill="#111"/><path d="M10 23V9h12v4h-7v3h6v4h-6v3z" fill="#fff"/></svg>
+        <span class="logo-name">FigCraft</span>
+      </div>
+      <div class="menu-wrap">
+        <button class="tb-btn file-btn" id="fileMenuBtn">
+          <span id="docNameLabel">Ridgeline.fig</span>
+          <svg class="chev" viewBox="0 0 10 6" width="9" height="6"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+        </button>
+        <div class="dropdown" id="fileMenu" hidden>
+          <button data-act="new">New file</button>
+          <button data-act="open">Open file… <span class="kbd">import JSON</span></button>
+          <button data-act="saveLocal">Save to this browser</button>
+          <button data-act="download">Download .figcraft.json</button>
+          <button data-act="import">Import .figcraft.json…</button>
+          <div class="dd-sep"></div>
+          <button data-act="exportSvg">Export selected frame as SVG</button>
+          <button data-act="presentSel">Present selected frame</button>
+          <div class="dd-sep"></div>
+          <button data-act="shortcuts">Keyboard shortcuts <span class="kbd">?</span></button>
+          <button data-act="about">About FigCraft &amp; upstream app</button>
+          <button data-act="reset" class="danger">Reset demo document</button>
+        </div>
+      </div>
+      <div class="tb-sep"></div>
+      <button class="tb-icon" id="undoBtn" title="Undo (Ctrl+Z)"><svg viewBox="0 0 16 16" width="15" height="15"><path d="M6 3L2.5 6.5 6 10M2.5 6.5H9a4.5 4.5 0 010 9H7" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,-1) scale(0.95)"/></svg></button>
+      <button class="tb-icon" id="redoBtn" title="Redo (Ctrl+Shift+Z)"><svg viewBox="0 0 16 16" width="15" height="15"><path d="M10 3l3.5 3.5L10 10M13.5 6.5H7a4.5 4.5 0 000 9h2" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(0,-1) scale(0.95)"/></svg></button>
+    </div>
+
+    <div class="tb-center">
+      <div class="segmented" id="modeSeg">
+        <button data-mode="design" class="active">Design</button>
+        <button data-mode="prototype">Prototype</button>
+        <button data-mode="dev">Dev Mode</button>
+      </div>
+    </div>
+
+    <div class="tb-right">
+      <div class="menu-wrap">
+        <button class="tb-btn theme-mode-btn" id="themeModeBtn" title="Document variable mode (Theme)">
+          <span id="themeModeIcon">☀</span><span id="themeModeLabel">Light</span>
+        </button>
+        <div class="dropdown right" id="themeMenu" hidden>
+          <div class="dd-title">Theme variable mode</div>
+          <button data-theme="Light"><span class="swatch-dot" style="background:#fff;border:1px solid #555"></span> Light</button>
+          <button data-theme="Dark"><span class="swatch-dot" style="background:#151a21;border:1px solid #555"></span> Dark</button>
+          <div class="dd-sep"></div>
+          <button data-act="toggleLive" id="toggleLiveBtn">Live cursors: on</button>
+          <button data-act="toggleEditorTheme" id="editorThemeBtn">Editor theme: dark</button>
+        </div>
+      </div>
+      <div class="menu-wrap">
+        <button class="tb-btn" id="zoomBtn"><span id="zoomLabel">fit</span>
+          <svg class="chev" viewBox="0 0 10 6" width="9" height="6"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+        </button>
+        <div class="dropdown right" id="zoomMenu" hidden>
+          <button data-zoom="fit">Zoom to fit <span class="kbd">Shift+1</span></button>
+          <button data-zoom="selection">Zoom to selection <span class="kbd">Shift+2</span></button>
+          <div class="dd-sep"></div>
+          <button data-zoom="0.25">25%</button>
+          <button data-zoom="0.5">50%</button>
+          <button data-zoom="1">100% <span class="kbd">Ctrl+0</span></button>
+          <button data-zoom="2">200%</button>
+        </div>
+      </div>
+      <button class="tb-icon play-btn" id="presentBtn" title="Present (prototype preview)"><svg viewBox="0 0 16 16" width="15" height="15"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg></button>
+      <div class="avatar-stack" id="avatarStack" title="Live session participants">
+        <span class="avatar" style="background:#7c5cff">A</span>
+        <span class="avatar" style="background:#0e8a6d">M</span>
+        <span class="avatar" style="background:#d97706">J</span>
+      </div>
+      <button class="share-btn" id="shareBtn">Share</button>
+    </div>
+  </header>
+
+  <!-- ======================= WORKSPACE ======================= -->
+  <div id="workspace">
+    <!-- LEFT -->
+    <aside id="leftpanel">
+      <section class="lp-section" id="pagesSection">
+        <div class="lp-head"><span>Pages</span>
+          <button class="mini-btn" id="addPageBtn" title="Add page">+</button>
+        </div>
+        <div id="pagesList"></div>
+      </section>
+      <div class="lp-tabs" id="leftTabs">
+        <button data-view="layers" class="active">Layers</button>
+        <button data-view="assets">Assets</button>
+      </div>
+      <section class="lp-section grow" id="layersView">
+        <div id="layersTree"></div>
+      </section>
+      <section class="lp-section grow" id="assetsView" hidden>
+        <div id="assetsContent"></div>
+      </section>
+      <div class="lp-foot" id="leftFootHint">FigCraft web · autosaves to this browser</div>
+    </aside>
+
+    <!-- CANVAS -->
+    <main id="canvasWrap">
+      <div id="world">
+        <svg id="protoSvg" aria-hidden="true"></svg>
+        <div id="nodesRoot"></div>
+        <div id="commentsRoot"></div>
+        <div id="collabRoot"></div>
+        <div id="marquee" hidden></div>
+      </div>
+
+      <div class="canvas-toolbar" id="toolbar">
+        <button data-tool="move" class="tool active" title="Move — V"><svg viewBox="0 0 16 16"><path d="M4 2l8 5.5-4.5.5L9.5 12l-2 1L5.5 8.5 3 11z" fill="currentColor"/></svg></button>
+        <button data-tool="hand" class="tool" title="Hand — H (or hold Space)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M5 8V4.2a1 1 0 012 0V7V3.6a1 1 0 012 0V7V4a1 1 0 012 0v4.5c0 2.8-2 4.5-4.3 4.5S4 11.8 3.2 9.8L2.3 7.6a1 1 0 011.8-.8L5 8z"/></svg></button>
+        <div class="tool-sep"></div>
+        <button data-tool="frame" class="tool" title="Frame — F"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5.5 2v12M10.5 2v12M2 5.5h12M2 10.5h12"/></svg></button>
+        <button data-tool="rect" class="tool" title="Rectangle — R"><svg viewBox="0 0 16 16"><rect x="2.5" y="4" width="11" height="8" rx="1.5" fill="currentColor"/></svg></button>
+        <button data-tool="ellipse" class="tool" title="Ellipse — O"><svg viewBox="0 0 16 16"><ellipse cx="8" cy="8" rx="6" ry="5" fill="currentColor"/></svg></button>
+        <button data-tool="line" class="tool" title="Line — L"><svg viewBox="0 0 16 16"><path d="M2 13L13 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <button data-tool="path" class="tool" title="Pen — P (click to add points, Enter to finish)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 13L6.5 5.5 10 9l3-5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="3" cy="13" r="1.4" fill="#fff"/><circle cx="6.5" cy="5.5" r="1.4" fill="#fff"/><circle cx="10" cy="9" r="1.4" fill="#fff"/><circle cx="13" cy="4" r="1.4" fill="#fff"/></svg></button>
+        <button data-tool="text" class="tool" title="Text — T"><svg viewBox="0 0 16 16"><path d="M3 3h10v2H9.2v8H6.8V5H3z" fill="currentColor"/></svg></button>
+        <div class="tool-sep"></div>
+        <button data-tool="comment" class="tool" title="Comment — C"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 3h10v8H7l-3 2.5v-2.5H3z" stroke-linejoin="round"/></svg></button>
+        <button data-tool="assets" class="tool" title="Assets — components, styles, variables"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M8 2l5.5 3v6L8 14 2.5 11V5z" stroke-linejoin="round"/><path d="M8 8l5.5-3M8 8L2.5 5M8 8v6"/></svg></button>
+      </div>
+
+      <div class="canvas-zoom" id="canvasZoomCtl">
+        <button id="zoomOutBtn" title="Zoom out">−</button>
+        <button id="zoomInBtn" title="Zoom in">+</button>
+        <button id="zoomFitBtn" title="Zoom to fit (Shift+1)">⤢</button>
+      </div>
+
+      <div id="commentCard" hidden>
+        <div class="cc-head"><span>Comment</span><button id="ccClose">×</button></div>
+        <textarea id="ccText" rows="3" placeholder="Add a comment…"></textarea>
+        <div class="cc-actions">
+          <button id="ccDelete" class="ghost-btn danger-text">Delete</button>
+          <button id="ccResolve" class="ghost-btn">Resolve</button>
+          <button id="ccSave" class="primary-btn">Post</button>
+        </div>
+      </div>
+
+      <div id="toast" hidden></div>
+    </main>
+
+    <!-- RIGHT -->
+    <aside id="rightpanel"><div id="rightContent"></div></aside>
+  </div>
+</div>
+
+<!-- PRESENT -->
+<div id="presentOverlay" hidden>
+  <div class="present-top">
+    <button id="presentBack" class="p-btn" title="Back">← Back</button>
+    <span id="presentTitle">Ridgeline</span>
+    <span id="presentStep"></span>
+    <span class="p-spacer"></span>
+    <button id="presentRestart" class="p-btn">Restart</button>
+    <button id="presentClose" class="p-btn">✕ Close</button>
+  </div>
+  <div id="presentStage"><div id="presentFrameWrap"></div></div>
+  <div class="present-hint">Prototype preview — click highlighted hotspots to navigate. Esc to exit.</div>
+</div>
+
+<!-- MODAL -->
+<div id="modalRoot" hidden>
+  <div class="modal-backdrop" id="modalBackdrop"></div>
+  <div class="modal-card" id="modalCard"></div>
+</div>
+
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+
+<script src="seed.js"></script>
+<script src="render.js"></script>
+<script src="panels.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

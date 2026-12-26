@@ -1,0 +1,13 @@
+{
+  "name": "figcraft-arena",
+  "version": "0.21.0-arena.1",
+  "private": true,
+  "description": "FigCraft (web edition for Arena) — interface design & prototyping on canvas: frames, auto layout, components/variants, variables, prototype and Dev Mode. Runs with zero install dependencies.",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
