@@ -183,6 +183,10 @@ Masa aktif QR **dikunci 24 jam di kode** (`qr_service.TTL_HOURS`) dan tidak bisa
 
 ## 6. Deploy
 
+### Demo Vercel (sementara)
+
+**https://lensastrip.vercel.app** — satu fungsi Python, `DATA_DIR=/tmp/lensastrip`. Cocok untuk demo publik, bukan produksi: Vercel tidak punya disk persisten, jadi perubahan admin dan QR 24 jam hilang saat instance dingin. Rincian, batasan, dan cara deploy ada di [`docs/deploy-vercel.md`](docs/deploy-vercel.md). Untuk data yang awet, pakai Docker/VPS di bawah.
+
 ### Docker Compose (disarankan)
 
 ```bash
