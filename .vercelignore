@@ -1,0 +1,13 @@
+.cache/
+data/
+docs/
+tests/
+tools/
+frontend/node_modules/
+backend/app/__pycache__/
+**/__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.env
+.env.*
