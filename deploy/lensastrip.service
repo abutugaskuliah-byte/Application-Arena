@@ -1,0 +1,40 @@
+# Unit systemd untuk menjalankan LensaStrip tanpa Docker.
+# Pasang:
+#   sudo useradd --system --home /opt/lensastrip --shell /usr/sbin/nologin lensastrip
+#   sudo mkdir -p /opt/lensastrip /var/lib/lensastrip
+#   sudo cp -r backend frontend requirements.txt tools /opt/lensastrip/
+#   (build frontend lebih dulu: cd /opt/lensastrip/frontend && npm ci && npm run build)
+#   sudo chown -R lensastrip:lensastrip /opt/lensastrip /var/lib/lensastrip
+#   sudo cp deploy/lensastrip.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now lensastrip
+
+[Unit]
+Description=LensaStrip photobooth web
+After=network.target
+
+[Service]
+Type=simple
+User=lensastrip
+Group=lensastrip
+WorkingDirectory=/opt/lensastrip
+EnvironmentFile=/opt/lensastrip/.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/lensastrip/.venv/bin/python -m uvicorn app.main:app \
+    --app-dir /opt/lensastrip/backend \
+    --host 127.0.0.1 \
+    --port 8000 \
+    --proxy-headers \
+    --forwarded-allow-ips=127.0.0.1
+Restart=on-failure
+RestartSec=3
+
+# Pengerasan dasar.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/lensastrip
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,12 @@
+# Runtime dependencies (dipilih seminimal mungkin; setiap paket punya alasan).
+# FastAPI + Uvicorn : HTTP API + penyaji file statis (padanan Axum).
+# Pillow            : validasi gambar, thumbnail WebP, hapus EXIF, kompres aset.
+# argon2-cffi       : hash password Argon2id untuk akun admin.
+# python-multipart  : parsing multipart/form-data untuk upload aset & QR.
+# segno             : pembuat QR code lokal (tanpa layanan pihak ketiga).
+fastapi==0.169.0
+uvicorn==0.38.0
+pillow==13.0.0
+argon2-cffi==25.1.0
+python-multipart==0.0.20
+segno==1.6.6

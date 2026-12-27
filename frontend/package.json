@@ -1,0 +1,17 @@
+{
+  "name": "lensastrip-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Frontend LensaStrip — TypeScript + Canvas 2D tanpa framework",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:dev": "node build.mjs --dev",
+    "typecheck": "tsc --noEmit",
+    "watch": "node build.mjs --watch",
+    "size": "node build.mjs && node scripts/size-report.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10",
+    "typescript": "5.9.2"
+  }
+}

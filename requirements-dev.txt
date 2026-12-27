@@ -1,0 +1,5 @@
+# Dependensi tambahan untuk pengembangan & pengujian.
+# Runtime tetap memakai requirements.txt (lebih kecil).
+-r requirements.txt
+
+pytest==8.3.4
