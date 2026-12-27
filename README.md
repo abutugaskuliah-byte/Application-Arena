@@ -131,7 +131,7 @@ halaman publik 500 KB, dashboard admin 400 KB (terpisah), worker GIF dimuat hany
 
 # smoke DOM memakai jsdom terhadap server yang sedang jalan di :8000
 cd frontend && npm install          # jsdom ikut sebagai devDependency
-npm run smoke
+npm run smoke                       # booth → publik → admin (butuh server hidup)
 ```
 
 51 uji pytest memakai `TestClient` (ASGI in-process, folder data sementara) dan benar-benar menjalankan lifespan, seeding, middleware, serta validasi:
@@ -139,7 +139,7 @@ npm run smoke
 - endpoint publik: bootstrap, layout (mask & jumlah slot), paginasi/filter frame, stiker, font, efek wajah (termasuk saklar admin), header cache media, CSP, SPA routing, robots.txt;
 - QR: unggah, metadata, SVG QR, unduh berkas, pencabutan, kedaluwarsa, pembersihan, penolakan tipe berkas berbahaya;
 - admin: wajib sesi, CSRF, login salah, CRUD frame/stiker/layout/efek/kategori/pengumuman, aturan publish, layout keluar kanvas, layout bawaan tidak bisa dihapus, unggah & sanitasi SVG, pengaturan memengaruhi API publik, pesan kontak, ganti password, log aktivitas;
-- smoke DOM (jsdom) untuk alur nyata di browser tiruan: beranda → Booth → Manual (unggah foto) → 7 tab editor → unduh PNG → buat & cabut QR; serta admin: semua bagian, unggah banyak frame, tayangkan lalu cek API publik, font/efek baru, dan pesan kontak;
+- smoke DOM (jsdom) untuk alur nyata di browser tiruan: Booth Mode dengan kamera palsu (3 slot otomatis, konfirmasi sesi baru, unduh JPG), Manual Mode (unggah foto → 7 tab editor → unduh PNG → buat & cabut QR), beranda, dan tombol i footer; serta admin: semua bagian, unggah banyak frame, tayangkan lalu cek API publik, font/efek baru, dan pesan kontak;
 - unit & keamanan: magic bytes tiap format, batas dimensi, font wajib WOFF2, sanitasi SVG (script/onload/javascript:/foreignObject), hash Argon2id, flag cookie `HttpOnly`/`Secure`/`SameSite`, daftar tabel wajib, QR kedaluwarsa 24 jam dengan waktu palsu, cleanup berkas, cabut tautan, halaman QR `noindex`.
 
 ---

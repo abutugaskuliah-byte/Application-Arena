@@ -147,7 +147,37 @@ window.AudioContext = class {
 };
 window.HTMLMediaElement.prototype.play = () => Promise.resolve();
 window.HTMLMediaElement.prototype.pause = () => undefined;
-window.HTMLCanvasElement.prototype.getContext = () => null;
+const fakeCtx = new Proxy(
+  {
+    canvas: null,
+    measureText: () => ({ width: 24, actualBoundingBoxAscent: 12, actualBoundingBoxDescent: 4 }),
+    createLinearGradient: () => ({ addColorStop() {} }),
+    createRadialGradient: () => ({ addColorStop() {} }),
+    createPattern: () => ({ setTransform() {} }),
+    getImageData: () => ({ data: new Uint8ClampedArray(4), width: 1, height: 1 }),
+    createImageData: () => ({ data: new Uint8ClampedArray(4), width: 1, height: 1 }),
+  },
+  {
+    get(target, prop) {
+      if (prop in target) return target[prop];
+      if (typeof prop === 'string' && /^[a-z]/.test(prop)) {
+        if (/^(fillStyle|strokeStyle|filter|font|textAlign|textBaseline|globalAlpha|globalCompositeOperation|lineWidth|lineCap|lineJoin|shadowColor|shadowBlur|shadowOffsetX|shadowOffsetY|letterSpacing|imageSmoothingQuality|miterLimit|lineDashOffset)$/.test(prop)) {
+          return target[prop] ?? '';
+        }
+        return () => undefined;
+      }
+      return undefined;
+    },
+    set(target, prop, value) {
+      target[prop] = value;
+      return true;
+    },
+  },
+);
+window.HTMLCanvasElement.prototype.getContext = function getContext() {
+  fakeCtx.canvas = this;
+  return fakeCtx;
+};
 const PNG_B64 =
   'iVBORw0KGgoAAAANSUhEUgAAADAAAABACAYAAABcIPRGAAAAZUlEQVR4nO3PQQ3AIADAQEA2T9yiYhOxx2VJT0E779nP+LGlA75qQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQHsBusIDZAx+yRgAAAAASUVORK5CYII=';
 function pngBytes() {
@@ -182,9 +212,30 @@ for (const key of [
 }
 try {
   Object.defineProperty(globalThis, 'navigator', { value: window.navigator, configurable: true });
-} catch {
-  /* Node 22 memakai getter navigator; abaikan bila tidak bisa ditimpa */
+} catch (error) {
+  console.log('  (navigator Node tidak bisa ditimpa)', error?.message);
 }
+window.isSecureContext = true;
+// Kamera palsu untuk menguji Booth Mode tanpa perangkat sungguhan.
+Object.defineProperty(window.HTMLVideoElement.prototype, 'videoWidth', { get: () => 1280, configurable: true });
+Object.defineProperty(window.HTMLVideoElement.prototype, 'videoHeight', { get: () => 720, configurable: true });
+const fakeTrack = { kind: 'video', stop() {}, getSettings: () => ({ width: 1280, height: 720, facingMode: 'user' }) };
+const fakeStream = {
+  active: true,
+  getTracks: () => [fakeTrack],
+  getVideoTracks: () => [fakeTrack],
+  getAudioTracks: () => [],
+};
+window.navigator.mediaDevices = {
+  getUserMedia: async () => fakeStream,
+  enumerateDevices: async () => [
+    { deviceId: 'kamera-uji', kind: 'videoinput', label: 'Kamera Uji', groupId: 'g1' },
+  ],
+  addEventListener() {},
+  removeEventListener() {},
+};
+globalThis.MediaStream = window.MediaStream ?? class MediaStream {};
+
 globalThis.ResizeObserver = window.ResizeObserver = class {
   observe() {}
   unobserve() {}
@@ -635,9 +686,85 @@ async function runAdmin() {
   }
 }
 
+async function runBooth() {
+  await import(`${BUNDLE}?smoke=${Date.now()}`);
+  await wait(1200);
+  window.history.pushState({}, '', '/booth');
+  window.dispatchEvent(new window.PopStateEvent('popstate'));
+  await wait(1200);
+  const layoutButtons = [...document.querySelectorAll('.layout-btn')];
+  const three = layoutButtons.find((node) => (node.textContent ?? '').includes('Strip 3 Foto')) ?? layoutButtons[0];
+  click(three);
+  await wait(400);
+  const goPhoto = [...document.querySelectorAll('button')].find((b) => /Ke kamera|Mulai foto|Mulai unggah/.test(b.textContent ?? ''));
+  if (!goPhoto) problems.push('tombol menuju langkah foto tidak ada di Booth');
+  else {
+    click(goPhoto);
+    await wait(700);
+  }
+  const start = [...document.querySelectorAll('button')].find((b) => /Nyalakan kamera/.test(b.textContent ?? ''));
+  if (start) {
+    click(start);
+    await wait(1200);
+  }
+  const countdownText = document.querySelector('.cam-stage')?.textContent ?? '';
+  if (!countdownText.length) problems.push('pratinjau kamera tidak tampil');
+  console.log('  cam-stage:', countdownText.replace(/\s+/g, ' ').slice(0, 100));
+  // Timer Off + jeda cepat supaya sesi 3 foto selesai cepat di jsdom.
+  click([...document.querySelectorAll('#panel-host button')].find((b) => (b.textContent ?? '').trim() === 'Off'));
+  await wait(300);
+  click([...document.querySelectorAll('#panel-host button')].find((b) => (b.textContent ?? '').trim() === 'Cepat'));
+  await wait(300);
+  const capture = [...document.querySelectorAll('button')].find((b) => /Ambil Foto/.test(b.textContent ?? ''));
+  if (!capture) {
+    problems.push('tombol Ambil Foto tidak muncul setelah kamera siap');
+  } else {
+    click(capture);
+    await wait(12000);
+    const strip = [...document.querySelectorAll('.slot-thumb')];
+    const filled = strip.filter((node) => node.dataset.empty === 'false').length;
+    if (filled < strip.length) problems.push(`Booth hanya mengisi ${filled}/${strip.length} slot`);
+    else console.log(`booth: ${filled} slot terisi otomatis`);
+
+    const edit = [...document.querySelectorAll('button')].find((b) => /Edit & unduh/.test(b.textContent ?? ''));
+    if (!edit) problems.push('tombol Edit & unduh tidak muncul di Booth');
+    else {
+      click(edit);
+      await wait(800);
+      const tabs = document.querySelectorAll('.tab').length;
+      if (tabs < 7) problems.push(`tab editor Booth kurang: ${tabs}`);
+      else console.log(`booth editor: ${tabs} tab`);
+
+      // Sesi baru harus minta konfirmasi dulu.
+      click([...document.querySelectorAll('#panel-host button')].find((b) => /Sesi baru/.test(b.textContent ?? '')));
+      await wait(500);
+      if (!document.querySelector('.modal, .dialog, [role="dialog"]')) problems.push('konfirmasi Sesi baru tidak muncul');
+      else {
+        click([...document.querySelectorAll('.modal button, .dialog button')].find((b) => /Batal/.test(b.textContent ?? '')));
+        await wait(300);
+        console.log('  konfirmasi sesi baru tampil');
+      }
+
+      // Unduh JPG dari hasil Booth.
+      click([...document.querySelectorAll('.tab')].find((t) => /Selesai/.test(t.textContent ?? '')));
+      await wait(600);
+      click([...document.querySelectorAll('#panel-host button')].find((b) => (b.textContent ?? '').trim() === 'JPG'));
+      await wait(300);
+      click([...document.querySelectorAll('#panel-host button')].find((b) => /Unduh hasil/.test(b.textContent ?? '')));
+      await wait(1500);
+      const saved = downloads.at(-1);
+      if (!saved || !/\.jpe?g$/i.test(saved.name)) problems.push(`unduhan JPG Booth gagal: ${saved?.name}`);
+      else console.log(`booth unduhan: ${saved.name}`);
+
+    }
+  }
+}
+
 try {
   if (mode === 'admin') {
     await runAdmin();
+  } else if (mode === 'booth') {
+    await runBooth();
   } else {
     await runPublic();
   }

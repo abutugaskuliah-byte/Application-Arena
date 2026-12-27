@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "watch": "node build.mjs --watch",
     "size": "node build.mjs && node scripts/size-report.mjs",
-    "smoke": "node ../tools/smoke-dom.mjs public && node ../tools/smoke-dom.mjs admin"
+    "smoke": "node ../tools/smoke-dom.mjs booth && node ../tools/smoke-dom.mjs public && node ../tools/smoke-dom.mjs admin"
   },
   "devDependencies": {
     "esbuild": "0.25.10",
