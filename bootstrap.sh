@@ -4,7 +4,7 @@
 # yang pasti ikut dipaketkan oleh runtime Python Vercel).
 set -euo pipefail
 
-SHA="${LENSASTRIP_SHA:-245356e47ef04fdf6a4b3a0843a839c0f4999a14}"
+SHA="${LENSASTRIP_SHA:-6a1c0548dc28dff566b11548bc758e10b2f2e996}"
 SRC=/tmp/lensastrip-src
 rm -rf "$SRC"
 mkdir -p "$SRC"
