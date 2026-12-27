@@ -3,11 +3,14 @@
   "buildCommand": "cd frontend && npm ci && node build.mjs",
   "functions": {
     "api/index.py": {
-      "includeFiles": "backend/app/**",
+      "includeFiles": "api/**",
       "maxDuration": 60
     }
   },
   "rewrites": [
-    { "source": "/(.*)", "destination": "/api/index" }
+    {
+      "source": "/(.*)",
+      "destination": "/api/index"
+    }
   ]
 }
