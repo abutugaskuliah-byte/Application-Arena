@@ -12,7 +12,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "backend"))
+HERE = Path(__file__).resolve().parent
+# Di repo: backend/app. Di Vercel: build menyalin backend/app ke api/app.
+sys.path.insert(0, str(HERE if (HERE / "app").is_dir() else ROOT / "backend"))
 
 # Vercel tidak punya disk persisten; /tmp bertahan selama instance hidup.
 os.environ.setdefault("DATA_DIR", "/tmp/lensastrip")
