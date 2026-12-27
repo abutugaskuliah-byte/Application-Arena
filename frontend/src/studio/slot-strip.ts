@@ -1,6 +1,7 @@
 /** Strip slot foto: pilih, tukar (klik dua kali / drag), dan hapus. */
 
 import { h } from '../lib/ui';
+import { icon } from '../lib/icons';
 import { movePhoto, removePhoto } from './photos';
 import type { StudioCtx } from './context';
 
@@ -39,9 +40,8 @@ export function buildSlotStrip(ctx: StudioCtx, options: SlotStripOptions): HTMLE
       if (options.allowDelete !== false) {
         const del = h('span', {
           class: 'slot-del',
-          text: '✕',
           attrs: { role: 'button', tabindex: '0', 'aria-label': `Hapus foto slot ${index + 1}` },
-        });
+        }, icon('close', { size: 14 }));
         const remove = (event: Event) => {
           event.stopPropagation();
           event.preventDefault();
@@ -55,7 +55,7 @@ export function buildSlotStrip(ctx: StudioCtx, options: SlotStripOptions): HTMLE
         node.append(del);
       }
     } else {
-      node.append(document.createTextNode('＋'));
+      node.append(icon('plus', { size: 18, className: 'slot-plus' }));
     }
 
     node.addEventListener('click', () => {

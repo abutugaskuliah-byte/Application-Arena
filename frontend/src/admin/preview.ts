@@ -1,6 +1,7 @@
 /** Pratinjau kecil di dasbor admin: strip contoh, frame, stiker, dan wajah ilustrasi. */
 
 import { h } from '../lib/ui';
+import { icon } from '../lib/icons';
 import { PATTERN_OPTIONS } from '../lib/patterns';
 
 interface FramePreviewState {
@@ -25,7 +26,7 @@ function photoBlock(label: string): HTMLElement {
   return h(
     'div',
     { class: 'adm-sample-photo' },
-    h('span', { class: 'adm-sample-face', text: '☺' }),
+    h('span', { class: 'adm-sample-face' }, icon('face', { size: 40 })),
     h('span', { class: 'adm-sample-label', text: label }),
   );
 }

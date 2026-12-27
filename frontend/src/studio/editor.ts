@@ -3,6 +3,8 @@
 import { renderLayoutThumb } from '../lib/render';
 import type { EditorTab, Layout } from '../lib/types';
 import { h } from '../lib/ui';
+import { icon } from '../lib/icons';
+import type { IconName } from '../lib/icons';
 import type { StudioCtx } from './context';
 import { emptyState, button } from './ui-kit';
 import { framePanel } from './panels/frame';
@@ -12,14 +14,14 @@ import { photoPanel } from './panels/photo';
 import { effectPanel } from './panels/effect';
 import { donePanel } from './panels/done';
 
-export const EDITOR_TABS: Array<{ key: EditorTab; label: string; emoji: string }> = [
-  { key: 'layout', label: 'Layout', emoji: '▦' },
-  { key: 'frame', label: 'Frame', emoji: '🎨' },
-  { key: 'sticker', label: 'Stiker', emoji: '✨' },
-  { key: 'text', label: 'Teks', emoji: '🔤' },
-  { key: 'photo', label: 'Foto', emoji: '🖼️' },
-  { key: 'effect', label: 'Efek', emoji: '🌈' },
-  { key: 'done', label: 'Selesai', emoji: '⬇️' },
+export const EDITOR_TABS: Array<{ key: EditorTab; label: string; icon: IconName }> = [
+  { key: 'layout', label: 'Layout', icon: 'layout' },
+  { key: 'frame', label: 'Frame', icon: 'frame' },
+  { key: 'sticker', label: 'Stiker', icon: 'sticker' },
+  { key: 'text', label: 'Teks', icon: 'type' },
+  { key: 'photo', label: 'Foto', icon: 'image' },
+  { key: 'effect', label: 'Efek', icon: 'sparkle' },
+  { key: 'done', label: 'Selesai', icon: 'download' },
 ];
 
 export function renderEditorPanel(ctx: StudioCtx, tab: EditorTab): HTMLElement {
@@ -95,7 +97,7 @@ function layoutPanel(ctx: StudioCtx): HTMLElement {
     h(
       'div',
       { class: 'warn-box', attrs: { style: 'margin-top:14px' } },
-      h('span', { text: 'ℹ️' }),
+      icon('info', { className: 'warn-icon' }),
       h('span', {
         text: 'Layout bebas tersedia dari 1 sampai 8 slot di kategori Bebas. Ukuran kanvas mengikuti layout yang dipilih, jadi hasil unduhan menyesuaikan bentuk strip.',
       }),

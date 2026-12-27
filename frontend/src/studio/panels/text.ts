@@ -5,7 +5,8 @@ import { newTextLayer } from '../../lib/state';
 import type { TextLayer } from '../../lib/types';
 import { h, mount, toast } from '../../lib/ui';
 import type { StudioCtx } from '../context';
-import { button, colorField, filePicker, section, segmented, slider, toggle } from '../ui-kit';
+import { button, colorField, filePicker, iconButton, section, segmented, slider, toggle } from '../ui-kit';
+import { icon } from '../../lib/icons';
 
 const PRESETS = [
   'Happy Birthday',
@@ -40,7 +41,7 @@ export function textPanel(ctx: StudioCtx): HTMLElement {
           textarea?.focus();
           textarea?.select();
         }, 60);
-      }, { icon: '＋' }),
+      }, { icon: 'plus' }),
     ),
   );
 
@@ -48,7 +49,7 @@ export function textPanel(ctx: StudioCtx): HTMLElement {
     container.append(textEditor(ctx, selected));
   } else {
     container.append(
-      h('div', { class: 'warn-box', attrs: { style: 'margin-top:14px' } }, h('span', { text: '✍️' }), h('span', { text: 'Belum ada lapisan teks dipilih. Tambah lapisan baru atau pilih salah satu dari daftar di bawah.' })),
+      h('div', { class: 'warn-box', attrs: { style: 'margin-top:14px' } }, icon('pencil', { className: 'warn-icon' }), h('span', { text: 'Belum ada lapisan teks dipilih. Tambah lapisan baru atau pilih salah satu dari daftar di bawah.' })),
     );
   }
 
@@ -261,14 +262,14 @@ function textEditor(ctx: StudioCtx, layer: TextLayer): HTMLElement {
           draft.texts.push({ ...item, id: `text-${Math.random().toString(36).slice(2, 9)}`, y: item.y + item.fontSize });
         }, 'teks');
         ctx.rerenderPanel();
-      }, { variant: 'ghost', small: true, icon: '⧉' }),
+      }, { variant: 'ghost', small: true, icon: 'copy' }),
       button('Hapus teks', () => {
         ctx.mutate((draft) => {
           draft.texts = draft.texts.filter((entry) => entry.id !== layer.id);
         }, 'teks');
         ctx.select(null);
         ctx.rerenderPanel();
-      }, { variant: 'danger', small: true, icon: '🗑' }),
+      }, { variant: 'danger', small: true, icon: 'trash' }),
     ),
     h('p', { class: 'tiny muted', text: 'Geser teks langsung di pratinjau. Panah keyboard menggeser 4 px, Shift+panah 12 px.' }),
   );
@@ -291,13 +292,13 @@ function renderTextLayers(ctx: StudioCtx, host: HTMLElement): void {
         h('span', { class: 'tiny muted', text: `${index + 1}.` }),
         h('span', { text: layer.text.slice(0, 26) || '(kosong)' }),
       ),
-      button('✕', () => {
+      iconButton('close', 'Hapus teks', () => {
         ctx.mutate((draft) => {
           draft.texts = draft.texts.filter((entry) => entry.id !== layer.id);
         }, 'hapus-teks');
         if (ctx.selection.textId === layer.id) ctx.select(null);
         ctx.rerenderPanel();
-      }, { variant: 'quiet', small: true, title: 'Hapus lapisan teks' }),
+      }, { variant: 'quiet', small: true }),
     );
     row.querySelector('button')?.addEventListener('click', (event) => {
       event.stopPropagation();

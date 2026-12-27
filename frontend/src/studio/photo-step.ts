@@ -3,6 +3,7 @@
 import { CameraError, livePhotoSupport } from '../lib/camera';
 import { PRESETS, getPreset } from '../lib/filters';
 import { h, mount } from '../lib/ui';
+import { icon } from '../lib/icons';
 import { linkTo } from '../lib/shell';
 import type { StudioCtx } from './context';
 import { addPhotos, acceptString, fileToPhoto, photoFromCapture, removePhoto, updatePhoto, updatePhotoLive } from './photos';
@@ -335,13 +336,13 @@ function boothStep(ctx: StudioCtx, prefs: PhotoPrefs): HTMLElement {
       if (prefs.running) return;
       void runBoothSession(ctx, prefs);
     },
-    { icon: '📸', disabled: prefs.running || !ctx.camera.isReady },
+    { icon: 'camera', disabled: prefs.running || !ctx.camera.isReady },
   );
 
   const startButton = ctx.camera.isReady
     ? mainAction
     : button(prefs.cameraStarting ? 'Menyalakan kamera…' : 'Nyalakan kamera', () => void startCamera(ctx, prefs), {
-        icon: '🎥',
+        icon: 'video',
         disabled: prefs.cameraStarting,
       });
 
@@ -361,7 +362,7 @@ function boothStep(ctx: StudioCtx, prefs: PhotoPrefs): HTMLElement {
     retakeRow.append(
       button(`Retake slot ${selectedSlot + 1}`, () => {
         void runBoothSession(ctx, prefs, selectedSlot);
-      }, { variant: 'ghost', small: true, icon: '🔁', disabled: prefs.running }),
+      }, { variant: 'ghost', small: true, icon: 'refresh', disabled: prefs.running }),
       button(`Hapus slot ${selectedSlot + 1}`, () => {
         removePhoto(ctx, selectedSlot);
         ctx.render();
@@ -369,67 +370,80 @@ function boothStep(ctx: StudioCtx, prefs: PhotoPrefs): HTMLElement {
     );
   }
 
+  startButton.classList.add('capture-btn');
+
   return h(
     'div',
-    { class: 'section', attrs: { style: 'padding-top:8px' } },
+    { class: 'section booth-section', attrs: { style: 'padding-top:8px' } },
     h(
       'div',
-      { class: 'section-head' },
-      h(
-        'div',
-        {},
-        h('span', { class: 'kicker', text: 'Booth Mode' }),
-        h('h1', { text: 'Siap bergaya?' }),
-        h('p', {
-          text: `Sekali tekan, kamera memotret ${state.photos.length} slot berurutan. Hitung mundur muncul besar di layar, jadi kamu sempat berganti pose.`,
-        }),
-      ),
+      { class: 'booth-head' },
+      h('span', { class: 'kicker', text: 'Booth Mode' }),
+      h('h1', { text: 'Siap bergaya?' }),
+      h('p', {
+        text: `Satu tekan, kamera memotret ${state.photos.length} slot berurutan. Hitung mundur muncul besar di layar, jadi kamu sempat berganti pose.`,
+      }),
     ),
     h(
       'div',
-      { class: 'studio-grid' },
+      { class: 'booth-grid' },
       h(
         'div',
-        { class: 'panel' },
+        { class: 'booth-cam' },
+        h('span', { class: 'tape tape-top' }),
         stage,
-        h('div', { class: 'tool-row', attrs: { style: 'margin-top:12px;flex-wrap:wrap' } },
+        h(
+          'div',
+          { class: 'capture-dock' },
           startButton,
-          button('Unduh Live Photo?', () => ctx.notify('Aktifkan opsi Live Photo di bawah, lalu ambil foto.', 'info'), { variant: 'quiet', small: true }),
+          h('span', { class: 'tiny muted', text: ctx.camera.isReady ? 'Tekan sekali, sisanya kamera yang kerja.' : 'Nyalakan kamera dulu, lalu tekan tombol besar ini.' }),
         ),
-        h('div', { attrs: { style: 'margin-top:10px' } }, sessionSummary(ctx, prefs)),
-        h('div', { attrs: { style: 'margin-top:12px' } }, strip),
-        retakeRow,
+        h('div', { class: 'booth-meta' }, sessionSummary(ctx, prefs), retakeRow),
       ),
       h(
         'div',
-        { class: 'panel' },
-        h('h2', { text: 'Pengaturan kamera' }),
-        h('p', { class: 'panel-lead', text: 'Atur dulu sebelum memotret. Pengaturan ini berlaku untuk semua jepretan.' }),
-        cameraControls(ctx, prefs),
-        section(
-          'Live Photo',
-          h('p', {
-            class: 'tiny muted',
-            text: support.supported
-              ? `Rekaman pendek 2,6 detik dari kamera saat sesi berjalan. Format hasil: ${support.label}.`
-              : support.label,
-          }),
-          toggle({
-            label: 'Rekam Live Photo saat sesi',
-            checked: prefs.livePhoto,
-            hint: support.supported ? '' : '(tidak tersedia)',
-            onChange: (value) => {
-              prefs.livePhoto = value && support.supported;
-              ctx.render();
-            },
-          }),
+        { class: 'booth-side' },
+        h(
+          'div',
+          { class: 'booth-strip' },
+          h('h2', { class: 'hand-title', text: 'Jepretan' }),
+          h('p', { class: 'tiny muted', text: 'Klik satu slot untuk memilih, lalu ulangi atau hapus.' }),
+          strip,
         ),
-        section(
-          'Kalau kamera ditolak',
-          h('p', { class: 'tiny muted', text: 'Buka ikon gembok di bilah alamat → izinkan Kamera → muat ulang halaman. Alternatif lain: pakai Manual Mode dan unggah foto dari galeri.' }),
-          linkTo('/manual', 'Buka Manual Mode', 'btn ghost sm'),
+        h(
+          'details',
+          { class: 'fold' },
+          h('summary', {}, icon('gear', { size: 17 }), h('span', { text: 'Atur kamera & Live Photo' })),
+          h(
+            'div',
+            { class: 'fold-body' },
+            cameraControls(ctx, prefs),
+            section(
+              'Live Photo',
+              h('p', {
+                class: 'tiny muted',
+                text: support.supported
+                  ? `Rekaman pendek 2,6 detik dari kamera saat sesi berjalan. Format hasil: ${support.label}.`
+                  : support.label,
+              }),
+              toggle({
+                label: 'Rekam Live Photo saat sesi',
+                checked: prefs.livePhoto,
+                hint: support.supported ? '' : '(tidak tersedia)',
+                onChange: (value) => {
+                  prefs.livePhoto = value && support.supported;
+                  ctx.render();
+                },
+              }),
+            ),
+            section(
+              'Kalau kamera ditolak',
+              h('p', { class: 'tiny muted', text: 'Buka pengaturan situs di bilah alamat, izinkan Kamera, lalu muat ulang halaman. Alternatif lain: pakai Manual Mode dan unggah foto dari galeri.' }),
+              linkTo('/manual', 'Buka Manual Mode', 'btn ghost sm'),
+            ),
+          ),
         ),
-        button('Lanjut ke editor', () => ctx.setStep('editor'), { variant: 'butter', icon: '✂️' }),
+        button('Lanjut ke editor', () => ctx.setStep('editor'), { variant: 'butter', icon: 'scissors', disabled: fill === 0 }),
       ),
     ),
   );
@@ -529,7 +543,7 @@ function manualStep(ctx: StudioCtx, prefs: PhotoPrefs): HTMLElement {
       class: 'info-card',
       attrs: { style: 'border-style:dashed;text-align:center;padding:22px' },
     },
-    h('p', { attrs: { style: 'font-size:1.6rem;margin:0' }, text: '🖼️' }),
+    icon('image', { size: 34, className: 'drop-icon' }),
     h('h3', { text: 'Unggah foto dari perangkat' }),
     h('p', { class: 'tiny muted', text: 'Pilih satu atau banyak foto sekaligus. Foto mengisi slot kosong berurutan. Format JPG, PNG, WebP, AVIF.' }),
     h('label', { class: 'btn', attrs: { for: 'manual-upload' }, text: 'Pilih foto' }),
@@ -612,12 +626,12 @@ function manualStep(ctx: StudioCtx, prefs: PhotoPrefs): HTMLElement {
             updatePhoto(ctx, selected, (photo) => {
               photo.rotate = (photo.rotate + 90) % 360;
             });
-          }, { variant: 'ghost', small: true, icon: '↻' }),
+          }, { variant: 'ghost', small: true, icon: 'rotate' }),
           button('Balik', () => {
             updatePhoto(ctx, selected, (photo) => {
               photo.flipH = !photo.flipH;
             });
-          }, { variant: 'ghost', small: true, icon: '⇄' }),
+          }, { variant: 'ghost', small: true, icon: 'swap-h' }),
           button('Reset potong', () => {
             updatePhoto(ctx, selected, (photo) => {
               photo.zoom = 1;
@@ -670,15 +684,15 @@ function manualStep(ctx: StudioCtx, prefs: PhotoPrefs): HTMLElement {
                   ? button(
                       targetSlot >= 0 ? `Ambil untuk slot ${targetSlot + 1}` : 'Tambahkan foto',
                       () => void captureManual(ctx, prefs, targetSlot ?? -1),
-                      { icon: '📸', disabled: prefs.running || targetSlot < 0 },
+                      { icon: 'camera', disabled: prefs.running || targetSlot < 0 },
                     )
-                  : button(prefs.cameraStarting ? 'Menyalakan…' : 'Nyalakan kamera', () => void startCamera(ctx, prefs), { icon: '🎥' }),
+                  : button(prefs.cameraStarting ? 'Menyalakan…' : 'Nyalakan kamera', () => void startCamera(ctx, prefs), { icon: 'video' }),
               ),
             )
           : h(
               'div',
               { class: 'warn-box' },
-              h('span', { text: '✅' }),
+              icon('check', { className: 'warn-icon' }),
               h('span', { text: 'Semua slot sudah terisi. Kamu bisa menukar urutan, mengatur potongan, atau menambahkan foto ke slot lain dengan menghapus salah satu dulu.' }),
             ),
       ),
@@ -712,7 +726,7 @@ function manualStep(ctx: StudioCtx, prefs: PhotoPrefs): HTMLElement {
           : h('p', { class: 'tiny muted', text: 'Pilih slot berisi foto untuk mengatur potongan dan urutannya.' }),
         slotControls,
         h('div', { attrs: { style: 'margin-top:12px' } }, sessionSummary(ctx, prefs)),
-        button('Lanjut ke editor', () => ctx.setStep('editor'), { variant: 'butter', icon: '✂️', disabled: filled === 0 }),
+        button('Lanjut ke editor', () => ctx.setStep('editor'), { variant: 'butter', icon: 'scissors', disabled: filled === 0 }),
         filled === 0 ? h('p', { class: 'tiny muted', text: 'Tambahkan minimal satu foto untuk masuk ke editor.' }) : null,
       ),
     ),

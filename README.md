@@ -2,12 +2,14 @@
 
 Photobooth web: pilih layout, potret berurutan atau unggah foto sendiri, beri frame, stiker, teks, filter, dan efek wajah — lalu unduh sebagai PNG, JPG, GIF, PDF, atau ZIP. Tanpa akun pengguna, tanpa langganan, tanpa watermark paksa.
 
+Tampilan memakai arah scrapbook kertas: krem, tinta kakao, potongan foto bertape, tulisan tangan Caveat + body Nunito, dan set ikon SVG sendiri (tanpa emoji). Ringkasan palet, komponen, tangkapan layar, dan catatan responsif ada di [`docs/redesign.md`](docs/redesign.md).
+
 Aplikasi ini **berjalan penuh** dengan dua bagian:
 
 | Bagian | Teknologi | Alasan |
 | --- | --- | --- |
 | Backend | Python 3.11+ / FastAPI + SQLite (SQLx-style query, siap pindah Postgres) | Ringan, satu proses, tanpa server terpisah |
-| Frontend | TypeScript + Canvas 2D + CSS tulis tangan + Web Worker | Tanpa framework, bundle publik ± **64 KB gzip** |
+| Frontend | TypeScript + Canvas 2D + CSS tulis tangan + Web Worker | Tanpa framework, bundle publik ± **69 KB gzip** |
 
 > Catatan stack: spesifikasi awal meminta Rust/Leptos/Axum. Toolchain Rust tidak tersedia di lingkungan build ini, sehingga implementasi memakai FastAPI + TypeScript dengan **cakupan fitur yang sama** (bukan dipangkas) dan struktur API yang setara. Lihat bagian [Migrasi ke Postgres/Rust](#migrasi-ke-postgresql).
 

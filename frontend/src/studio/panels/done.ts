@@ -6,6 +6,7 @@ import type { RenderAssets } from '../../lib/render';
 import { confirmDialog, copyText, downloadBlob, formatBytes, formatDuration, h, toast } from '../../lib/ui';
 import type { StudioCtx } from '../context';
 import { button, section, segmented, slider } from '../ui-kit';
+import { icon } from '../../lib/icons';
 
 
 type DownloadFormat = 'png' | 'jpeg' | 'gif' | 'pdf' | 'zip';
@@ -54,8 +55,8 @@ export function donePanel(ctx: StudioCtx): HTMLElement {
 
   if (filled === 0) {
     container.append(
-      h('div', { class: 'warn-box error' }, h('span', { text: '⚠️' }), h('span', { text: 'Belum ada foto. Kembali ke langkah foto untuk mengambil atau mengunggah gambar.' })),
-      button('Kembali ke langkah foto', () => ctx.setStep('photos'), { icon: '📷' }),
+      h('div', { class: 'warn-box error' }, icon('warning', { className: 'warn-icon' }), h('span', { text: 'Belum ada foto. Kembali ke langkah foto untuk mengambil atau mengunggah gambar.' })),
+      button('Kembali ke langkah foto', () => ctx.setStep('photos'), { icon: 'camera' }),
     );
     return container;
   }
@@ -126,7 +127,7 @@ export function donePanel(ctx: StudioCtx): HTMLElement {
       if (local.progress !== null) return;
       await downloadCurrent(ctx, local, progressText);
     },
-    { icon: '⬇️', disabled: local.progress !== null },
+    { icon: 'download', disabled: local.progress !== null },
   );
 
   const clipboardButton = button('Salin gambar', async () => {
@@ -138,7 +139,7 @@ export function donePanel(ctx: StudioCtx): HTMLElement {
     } catch (error) {
       toast((error as Error).message, 'error');
     }
-  }, { variant: 'ghost', icon: '📋' });
+  }, { variant: 'ghost', icon: 'copy' });
 
   const shareButton = button('Bagikan', async () => {
     try {
@@ -154,12 +155,12 @@ export function donePanel(ctx: StudioCtx): HTMLElement {
       const message = (error as Error).message;
       if (!message.includes('cancel')) toast(message, 'error');
     }
-  }, { variant: 'ghost', icon: '📤', disabled: !canShareFiles() });
+  }, { variant: 'ghost', icon: 'share', disabled: !canShareFiles() });
 
   const printButton = button('Cetak', async () => {
     const assets = await fullAssets(ctx);
     openPrintView(ctx.state(), assets);
-  }, { variant: 'ghost', icon: '🖨' });
+  }, { variant: 'ghost', icon: 'print' });
 
   container.append(
     section(
@@ -190,7 +191,7 @@ export function donePanel(ctx: StudioCtx): HTMLElement {
           button(`Unduh Live Photo (.${extension})`, () => {
             downloadBlob(state.liveClip as Blob, outputName(extension));
             ctx.markDownloaded();
-          }, { small: true, icon: '🎞️' }),
+          }, { small: true, icon: 'film' }),
         ),
       ),
     );
@@ -201,8 +202,8 @@ export function donePanel(ctx: StudioCtx): HTMLElement {
     section(
       'Sesi',
       h('div', { class: 'btn-row' },
-        button('Edit lagi', () => ctx.setTab('layout'), { variant: 'ghost', icon: '✂️' }),
-        button('Sesi baru', () => void ctx.requestNewSession(), { variant: 'ghost', icon: '🔄' }),
+        button('Edit lagi', () => ctx.setTab('layout'), { variant: 'ghost', icon: 'scissors' }),
+        button('Sesi baru', () => void ctx.requestNewSession(), { variant: 'ghost', icon: 'refresh' }),
       ),
       h('p', { class: 'tiny muted', text: 'Sesi baru akan mengosongkan kanvas. Unduhan yang sudah tersimpan di perangkatmu tidak terpengaruh.' }),
     ),
@@ -287,7 +288,7 @@ function qrSection(ctx: StudioCtx, local: DoneState): HTMLElement {
           ctx.rerenderPanel();
         },
       }),
-      button('Buat QR Download 24 jam', () => void createQr(ctx, local), { icon: '🔗' }),
+      button('Buat QR Download 24 jam', () => void createQr(ctx, local), { icon: 'link' }),
       note,
     );
     return section('QR Download 24 jam', host);
@@ -340,7 +341,7 @@ function qrSection(ctx: StudioCtx, local: DoneState): HTMLElement {
       }, { variant: 'danger', small: true }),
       button('Buat QR baru', () => void createQr(ctx, local), { variant: 'quiet', small: true }),
     ),
-    h('div', { class: 'warn-box' }, h('span', { text: '🔓' }), h('span', { text: 'Siapa pun yang punya tautan bisa membuka hasil. Tautan otomatis mati setelah 24 jam dan berkas dihapus.' })),
+    h('div', { class: 'warn-box' }, icon('unlock', { className: 'warn-icon' }), h('span', { text: 'Siapa pun yang punya tautan bisa membuka hasil. Tautan otomatis mati setelah 24 jam dan berkas dihapus.' })),
     note,
   );
 

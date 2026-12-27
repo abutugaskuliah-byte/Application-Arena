@@ -3,6 +3,7 @@
 import { api, ApiError } from '../lib/api';
 import { confirmDialog, copyText, formatBytes, formatDuration, h, mount, toast } from '../lib/ui';
 import { linkTo, navigate } from '../lib/shell';
+import { icon } from '../lib/icons';
 
 interface QrMeta {
   token: string;
@@ -113,7 +114,7 @@ export function qrPage(token: string): { node: HTMLElement; cleanup: () => void 
       : h(
           'div',
           { class: 'qr-box' },
-          h('span', { text: '🎞️' }),
+          icon('film', { size: 30 }),
           h('strong', { text: meta.file_name }),
           h('span', { class: 'tiny muted', text: 'Pratinjau hanya tersedia untuk berkas gambar.' }),
         );
@@ -177,7 +178,7 @@ export function qrPage(token: string): { node: HTMLElement; cleanup: () => void 
         preview,
         metaRows,
         h('div', { class: 'qr-actions' }, downloadButton, shareButton, h('button', { class: 'btn ghost', text: 'Buat QR baru', attrs: { id: 'new-qr' } })),
-        h('div', { class: 'warn-box', attrs: { style: 'margin-top:16px;text-align:left' } }, h('span', { text: '⏳' }), h('span', { text: 'Setelah 24 jam berkas dihapus otomatis dan tautan berhenti berfungsi. Unduh sekarang dan simpan di perangkatmu.' })),
+        h('div', { class: 'warn-box', attrs: { style: 'margin-top:16px;text-align:left' } }, icon('timer', { className: 'warn-icon' }), h('span', { text: 'Setelah 24 jam berkas dihapus otomatis dan tautan berhenti berfungsi. Unduh sekarang dan simpan di perangkatmu.' })),
         revokeButton,
       ),
     );

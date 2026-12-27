@@ -5,7 +5,8 @@ import { newStickerLayer } from '../../lib/state';
 import type { StickerAsset } from '../../lib/types';
 import { clamp, confirmDialog, h, mount, promptDialog, toast } from '../../lib/ui';
 import type { StudioCtx } from '../context';
-import { button, emptyState, filePicker, loadingRow, section, segmented, slider } from '../ui-kit';
+import { button, emptyState, filePicker, iconButton, loadingRow, section, segmented, slider } from '../ui-kit';
+import { icon } from '../../lib/icons';
 
 const pageState = new Map<StudioCtx, { category: string; page: number; items: StickerAsset[]; hasMore: boolean }>();
 
@@ -124,21 +125,21 @@ export function stickerPanel(ctx: StudioCtx): HTMLElement {
               if (layer) layer.flipH = !layer.flipH;
             }, 'balik-stiker');
             ctx.rerenderPanel();
-          }, { variant: 'ghost', small: true, icon: '⇄' }),
+          }, { variant: 'ghost', small: true, icon: 'swap-h' }),
           button('Balik vertikal', () => {
             ctx.mutate((draft) => {
               const layer = draft.stickers.find((item) => item.id === selected.id);
               if (layer) layer.flipV = !layer.flipV;
             }, 'balik-stiker');
             ctx.rerenderPanel();
-          }, { variant: 'ghost', small: true, icon: '⇅' }),
+          }, { variant: 'ghost', small: true, icon: 'swap-v' }),
           button(selected.locked ? 'Buka kunci' : 'Kunci posisi', () => {
             ctx.mutate((draft) => {
               const layer = draft.stickers.find((item) => item.id === selected.id);
               if (layer) layer.locked = !layer.locked;
             }, 'kunci-stiker');
             ctx.rerenderPanel();
-          }, { variant: 'ghost', small: true, icon: selected.locked ? '🔓' : '🔒' }),
+          }, { variant: 'ghost', small: true, icon: selected.locked ? 'unlock' : 'lock' }),
           button('Duplikat', () => {
             ctx.mutate((draft) => {
               const layer = draft.stickers.find((item) => item.id === selected.id);
@@ -151,20 +152,20 @@ export function stickerPanel(ctx: StudioCtx): HTMLElement {
               });
             }, 'duplikat-stiker');
             ctx.rerenderPanel();
-          }, { variant: 'ghost', small: true, icon: '⧉' }),
+          }, { variant: 'ghost', small: true, icon: 'copy' }),
           button('Hapus', () => {
             ctx.mutate((draft) => {
               draft.stickers = draft.stickers.filter((item) => item.id !== selected.id);
             }, 'hapus-stiker');
             ctx.select(null);
             ctx.rerenderPanel();
-          }, { variant: 'danger', small: true, icon: '🗑' }),
+          }, { variant: 'danger', small: true, icon: 'trash' }),
         ),
       ),
     );
   } else {
     container.append(
-      h('div', { class: 'warn-box' }, h('span', { text: '👆' }), h('span', { text: 'Pilih stiker di pratinjau atau tambahkan dari galeri untuk mengatur ukuran, rotasi, dan opasitasnya.' })),
+      h('div', { class: 'warn-box' }, icon('tap', { className: 'warn-icon' }), h('span', { text: 'Pilih stiker di pratinjau atau tambahkan dari galeri untuk mengatur ukuran, rotasi, dan opasitasnya.' })),
     );
   }
 
@@ -279,7 +280,7 @@ function renderLayers(ctx: StudioCtx, host: HTMLElement): void {
         },
         h('img', { attrs: { src: layer.src, alt: '', style: 'width:26px;height:26px;object-fit:contain' } }),
         h('span', { text: `${index + 1}. ${layer.name}` }),
-        layer.locked ? h('span', { class: 'tiny', text: '🔒' }) : null,
+        layer.locked ? icon('lock', { size: 14, className: 'tiny-icon' }) : null,
       ),
     );
     row.querySelector('button')?.addEventListener('click', () => {
@@ -288,15 +289,15 @@ function renderLayers(ctx: StudioCtx, host: HTMLElement): void {
     });
     const actions = h('div', { class: 'tool-row' });
     actions.append(
-      button('↑', () => moveLayer(ctx, index, index + 1), { variant: 'quiet', small: true, title: 'Naikkan lapisan' }),
-      button('↓', () => moveLayer(ctx, index, index - 1), { variant: 'quiet', small: true, title: 'Turunkan lapisan' }),
-      button('✕', () => {
+      iconButton('up', 'Naikkan lapisan', () => moveLayer(ctx, index, index + 1), { variant: 'quiet', small: true }),
+      iconButton('down', 'Turunkan lapisan', () => moveLayer(ctx, index, index - 1), { variant: 'quiet', small: true }),
+      iconButton('close', 'Hapus stiker', () => {
         ctx.mutate((draft) => {
           draft.stickers = draft.stickers.filter((item) => item.id !== layer.id);
         }, 'hapus-stiker');
         if (ctx.selection.stickerId === layer.id) ctx.select(null);
         ctx.rerenderPanel();
-      }, { variant: 'quiet', small: true, title: 'Hapus stiker' }),
+      }, { variant: 'quiet', small: true }),
     );
     row.append(actions);
     list.append(row);
@@ -538,7 +539,7 @@ function customStickerSection(ctx: StudioCtx): HTMLElement {
     ctx.select('sticker', layers[layers.length - 1].id);
     ctx.renderPreview();
     ctx.rerenderPanel();
-  }, { icon: '＋' });
+  }, { icon: 'plus' });
 
   const saveButton = button('Simpan ke perangkat', async () => {
     if (!currentFile) return;
@@ -552,7 +553,7 @@ function customStickerSection(ctx: StudioCtx): HTMLElement {
     const dataUrl = await processSticker(currentFile, options);
     await ctx.saveLocalAsset('sticker', name, dataUrl);
     ctx.rerenderPanel();
-  }, { variant: 'ghost', icon: '💾' });
+  }, { variant: 'ghost', icon: 'save' });
 
   const localHost = h('div', {});
   void ctx.listLocalAssets('sticker').then((assets) => {
@@ -573,7 +574,7 @@ function customStickerSection(ctx: StudioCtx): HTMLElement {
         ctx.renderPreview();
         ctx.rerenderPanel();
       });
-      const remove = h('span', { class: 'slot-del', text: '✕', attrs: { role: 'button', tabindex: '0', 'aria-label': `Hapus stiker lokal ${asset.name}` } });
+      const remove = h('span', { class: 'slot-del', attrs: { role: 'button', tabindex: '0', 'aria-label': `Hapus stiker lokal ${asset.name}` } }, icon('close'));
       remove.addEventListener('click', async (event) => {
         event.stopPropagation();
         const confirmed = await confirmDialog({

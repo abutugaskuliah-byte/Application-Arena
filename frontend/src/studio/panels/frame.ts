@@ -6,6 +6,7 @@ import { h, mount, toast } from '../../lib/ui';
 import type { StudioCtx } from '../context';
 import { PATTERN_OPTIONS } from '../../lib/patterns';
 import { button, colorField, emptyState, filePicker, loadingRow, section, segmented, slider, toggle } from '../ui-kit';
+import { icon } from '../../lib/icons';
 
 const COLOR_PRESETS = [
   { name: 'Krem', value: '#FFF6EC' },
@@ -221,7 +222,7 @@ export function framePanel(ctx: StudioCtx): HTMLElement {
                   draft.frame.config.rotate = 0;
                 }, 'reset-frame');
                 ctx.rerenderPanel();
-              }, { variant: 'quiet', small: true, icon: '⟲' }),
+              }, { variant: 'quiet', small: true, icon: 'reset' }),
             )
           : null,
       ),
@@ -500,7 +501,7 @@ function customFrameSection(ctx: StudioCtx): HTMLElement {
           if (!state.frame.asset) return;
           await ctx.saveLocalAsset('frame', state.frame.name, state.frame.asset);
           ctx.rerenderPanel();
-        }, { variant: 'ghost', small: true, icon: '💾' }),
+        }, { variant: 'ghost', small: true, icon: 'save' }),
       ),
     );
   }
@@ -529,7 +530,7 @@ function customFrameSection(ctx: StudioCtx): HTMLElement {
         }, 'frame-lokal');
         ctx.rerenderPanel();
       });
-      const remove = h('span', { class: 'slot-del', text: '✕', attrs: { role: 'button', tabindex: '0', 'aria-label': `Hapus frame lokal ${asset.name}` } });
+      const remove = h('span', { class: 'slot-del', attrs: { role: 'button', tabindex: '0', 'aria-label': `Hapus frame lokal ${asset.name}` } }, icon('close'));
       remove.addEventListener('click', async (event) => {
         event.stopPropagation();
         await ctx.removeLocalAsset(asset.id);

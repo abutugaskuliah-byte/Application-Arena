@@ -1,6 +1,7 @@
 /** Kontrol kecil yang dipakai berulang di studio dan dashboard. */
 
 import { h, uid } from '../lib/ui';
+import { icon, type IconName } from '../lib/icons';
 
 export function section(title: string, ...children: Array<Node | null | undefined | false>): HTMLElement {
   return h(
@@ -162,14 +163,30 @@ export function filePicker(options: {
 export function button(
   label: string,
   onClick: () => void,
-  options: { variant?: 'primary' | 'ghost' | 'danger' | 'quiet' | 'ink' | 'butter' | 'mint'; small?: boolean; icon?: string; title?: string; disabled?: boolean } = {},
+  options: { variant?: 'primary' | 'ghost' | 'danger' | 'quiet' | 'ink' | 'butter' | 'mint'; small?: boolean; icon?: IconName; title?: string; disabled?: boolean } = {},
 ): HTMLButtonElement {
   const node = h('button', {
     class: `btn ${options.variant && options.variant !== 'primary' ? options.variant : ''} ${options.small ? 'sm' : ''}`.trim(),
     attrs: { type: 'button', title: options.title ?? label },
   });
-  if (options.icon) node.append(h('span', { class: 'btn-icon', text: options.icon, attrs: { 'aria-hidden': 'true' } }));
+  if (options.icon) node.append(icon(options.icon, { className: 'btn-icon' }));
   node.append(document.createTextNode(label));
+  if (options.disabled) node.disabled = true;
+  node.addEventListener('click', onClick);
+  return node;
+}
+
+export function iconButton(
+  name: IconName,
+  title: string,
+  onClick: () => void,
+  options: { variant?: 'primary' | 'ghost' | 'danger' | 'quiet' | 'ink' | 'butter' | 'mint'; small?: boolean; disabled?: boolean } = {},
+): HTMLButtonElement {
+  const node = h('button', {
+    class: `btn icon-only ${options.variant && options.variant !== 'primary' ? options.variant : ''} ${options.small ? 'sm' : ''}`.trim(),
+    attrs: { type: 'button', title, 'aria-label': title },
+  });
+  node.append(icon(name));
   if (options.disabled) node.disabled = true;
   node.addEventListener('click', onClick);
   return node;

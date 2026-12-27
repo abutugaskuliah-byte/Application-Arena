@@ -1,6 +1,7 @@
 /** Komponen kecil untuk dashboard admin. */
 
 import { confirmDialog, formatDateId, h, mount, toast } from '../lib/ui';
+import { icon, type IconName } from '../lib/icons';
 import { errorMessage, uploadAsset } from './api';
 import type { UploadedAsset } from './types';
 
@@ -118,6 +119,15 @@ export function iconButton(label: string, title: string, onClick: () => void, va
   return h('button', { class: `adm-btn adm-btn-${variant} adm-btn-sm`, text: label, attrs: { type: 'button', title }, on: { click: onClick } });
 }
 
+/** Tombol ikon saja; tetap punya `aria-label` supaya terbaca pembaca layar. */
+export function admIconButton(name: IconName, title: string, onClick: () => void, variant = 'ghost'): HTMLButtonElement {
+  return h(
+    'button',
+    { class: `adm-btn adm-btn-${variant} adm-btn-sm adm-btn-icon`, attrs: { type: 'button', title, 'aria-label': title }, on: { click: onClick } },
+    icon(name, { size: 18 }),
+  );
+}
+
 export function emptyState(text: string, actionLabel?: string, onAction?: () => void): HTMLElement {
   return h(
     'div',
@@ -166,7 +176,7 @@ export function openModal(options: {
       'div',
       { class: 'adm-modal-head' },
       h('div', {}, h('h2', { text: options.title }), options.description ? h('p', { class: 'adm-hint', text: options.description }) : null),
-      h('button', { class: 'adm-x', text: '✕', attrs: { type: 'button', 'aria-label': 'Tutup' }, on: { click: () => close() } }),
+      h('button', { class: 'adm-x', attrs: { type: 'button', 'aria-label': 'Tutup' }, on: { click: () => close() } }, icon('close', { size: 18 })),
     ),
     h('div', { class: 'adm-modal-body' }, options.body),
     errorHost,

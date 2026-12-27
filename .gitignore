@@ -31,3 +31,6 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# ---- Cache alat kerja (tangkapan layar, dsb.) ----
+.cache/

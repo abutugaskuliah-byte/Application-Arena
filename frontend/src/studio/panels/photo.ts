@@ -8,6 +8,7 @@ import type { StudioCtx } from '../context';
 import { addPhotos, acceptString, fileToPhoto, removePhoto } from '../photos';
 import { buildSlotStrip } from '../slot-strip';
 import { button, filePicker, section, segmented, slider } from '../ui-kit';
+import { icon } from '../../lib/icons';
 
 const photosPrefs = new WeakMap<StudioCtx, { selected: number | null }>();
 
@@ -73,13 +74,13 @@ export function photoPanel(ctx: StudioCtx): HTMLElement {
       { class: 'tool-row', attrs: { style: 'margin-block:10px' } },
       h('label', { class: 'btn ghost sm', attrs: { for: 'photo-add' }, text: 'Tambah / ganti foto' }),
       uploadInput,
-      button('Ambil dari kamera', () => ctx.setStep('photos'), { variant: 'quiet', small: true, icon: '📷' }),
+      button('Ambil dari kamera', () => ctx.setStep('photos'), { variant: 'quiet', small: true, icon: 'camera' }),
     ),
   );
 
   if (selected === null || !photo) {
     container.append(
-      h('div', { class: 'warn-box' }, h('span', { text: '🖼️' }), h('span', { text: 'Pilih slot berisi foto untuk mulai mengatur potongan dan filter. Slot kosong bisa diisi lewat tombol tambah foto.' })),
+      h('div', { class: 'warn-box' }, icon('image', { className: 'warn-icon' }), h('span', { text: 'Pilih slot berisi foto untuk mulai mengatur potongan dan filter. Slot kosong bisa diisi lewat tombol tambah foto.' })),
     );
     return container;
   }
@@ -155,14 +156,14 @@ export function photoPanel(ctx: StudioCtx): HTMLElement {
             if (item) item.rotate = (item.rotate + 90) % 360;
           }, 'rotasi');
           ctx.rerenderPanel();
-        }, { variant: 'ghost', small: true, icon: '↻' }),
+        }, { variant: 'ghost', small: true, icon: 'rotate' }),
         button('Balik horizontal', () => {
           ctx.mutate((draft) => {
             const item = draft.photos[selected];
             if (item) item.flipH = !item.flipH;
           }, 'balik');
           ctx.rerenderPanel();
-        }, { variant: 'ghost', small: true, icon: '⇄' }),
+        }, { variant: 'ghost', small: true, icon: 'swap-h' }),
         button('Paskan penuh', () => {
           ctx.mutate((draft) => {
             const item = draft.photos[selected];
@@ -172,12 +173,12 @@ export function photoPanel(ctx: StudioCtx): HTMLElement {
             item.offsetY = 0;
           }, 'fit');
           ctx.rerenderPanel();
-        }, { variant: 'ghost', small: true, icon: '⤢' }),
+        }, { variant: 'ghost', small: true, icon: 'expand' }),
         button('Hapus foto', () => {
           removePhoto(ctx, selected);
           local.selected = null;
           ctx.render();
-        }, { variant: 'danger', small: true, icon: '🗑' }),
+        }, { variant: 'danger', small: true, icon: 'trash' }),
       ),
       h('p', {
         class: 'tiny muted',
@@ -301,8 +302,8 @@ export function photoPanel(ctx: StudioCtx): HTMLElement {
         label: 'Geser slot',
         value: 'none',
         items: [
-          { value: 'left', label: '← Kiri' },
-          { value: 'right', label: 'Kanan →' },
+          { value: 'left', label: 'Kiri' },
+          { value: 'right', label: 'Kanan' },
         ],
         onChange: (value) => {
           const target = value === 'left' ? selected - 1 : selected + 1;

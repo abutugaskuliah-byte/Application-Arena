@@ -28,7 +28,7 @@ export function renderLogin(onSuccess: () => void): void {
     errorHost,
     submit,
     h('p', { class: 'adm-hint', text: 'Lupa password? Minta pengelola server menjalankan skrip reset. Tidak ada reset lewat email.' }),
-    h('a', { class: 'adm-hint', attrs: { href: '/' }, text: '← Kembali ke aplikasi publik' }),
+    h('a', { class: 'adm-hint', attrs: { href: '/' }, text: 'Kembali ke aplikasi publik' }),
   );
 
   let busy = false;

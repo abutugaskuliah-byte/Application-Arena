@@ -81,7 +81,7 @@ export function aboutPage(): HTMLElement {
       ),
       section(
         'Ditopang apa',
-        'Frontend TypeScript + Canvas 2D, backend FastAPI dengan database SQLite, semuanya berjalan di satu kontainer kecil. Tidak ada iklan, tidak ada analitik pihak ketiga, tidak ada feed media sosial. Konten (frame, stiker, layout, font, efek) dikelola admin lewat dashboard terpisah.',
+        'Frontend TypeScript + Canvas 2D, backend FastAPI dengan database SQLite, semuanya berjalan di satu kontainer kecil. Tidak ada iklan, tidak ada analitik pihak ketiga, tidak ada feed media sosial. Konten (frame, stiker, layout, font, efek) diisi pemilik situs dari panel terpisah.',
       ),
       section(
         'Kontak',

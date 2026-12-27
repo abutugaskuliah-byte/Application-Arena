@@ -166,7 +166,7 @@ function renderAnnouncements(host: HTMLElement): void {
   const rows = announcements.map((item) => [
     h('div', {}, h('span', { text: item.text }), item.link_url ? h('span', { class: 'adm-hint', text: `tautan: ${item.link_label ?? item.link_url}` }) : null),
     h('span', { text: item.is_active ? 'Aktif' : 'Nonaktif' }),
-    h('span', { text: item.starts_at || item.ends_at ? `${item.starts_at ?? '—'} → ${item.ends_at ?? '—'}` : 'Selalu' }),
+    h('span', { text: item.starts_at || item.ends_at ? `${item.starts_at ?? '—'} sampai ${item.ends_at ?? '—'}` : 'Selalu' }),
     h(
       'div',
       { class: 'adm-row-actions' },

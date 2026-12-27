@@ -1,5 +1,7 @@
 /** Helper DOM, toast, dialogo. Tidak memakai alert/confirm bawaan browser. */
 
+import { icon as svgIcon } from './icons';
+
 type Props = {
   class?: string;
   text?: string;
@@ -144,16 +146,14 @@ export function toast(
 ): void {
   const options_ = typeof options === 'string' ? { type: options } : options;
   const type = options_.type ?? 'info';
-  const icon = type === 'error' ? '⚠️' : type === 'success' ? '✅' : '💬';
   const close = h('button', {
     class: 't-close',
-    text: '✕',
     attrs: { 'aria-label': 'Tutup pemberitahuan' },
-  });
+  }, svgIcon('close', { size: 16 }));
   const node = h(
     'div',
     { class: `toast ${type}` },
-    h('span', { class: 't-icon', text: icon, attrs: { 'aria-hidden': 'true' } }),
+    h('span', { class: 't-icon', attrs: { 'aria-hidden': 'true' } }, svgIcon(type === 'error' ? 'warning' : type === 'success' ? 'check' : 'info')),
     h('div', {}, options_.title ? h('strong', { text: options_.title }) : null, h('span', { text: message })),
     close,
   );

@@ -7,6 +7,7 @@ import type { FaceEffectAsset, FilterPreset } from '../../lib/types';
 import { h, mount, toast } from '../../lib/ui';
 import type { StudioCtx } from '../context';
 import { button, emptyState, loadingRow, section, slider } from '../ui-kit';
+import { icon } from '../../lib/icons';
 
 export function effectPanel(ctx: StudioCtx): HTMLElement {
   const state = ctx.state();
@@ -22,7 +23,7 @@ export function effectPanel(ctx: StudioCtx): HTMLElement {
       h(
         'div',
         { class: 'warn-box' },
-        h('span', { text: '⚙️' }),
+        icon('gear', { className: 'warn-icon' }),
         h('span', { text: 'Admin mematikan efek wajah untuk membuat aplikasi lebih ringan. Semua fitur lain tetap berfungsi normal.' }),
       ),
     );
@@ -151,7 +152,7 @@ export function effectPanel(ctx: StudioCtx): HTMLElement {
           button('Deteksi wajah otomatis', async () => {
             const effect = effectList.find((item) => item.id === current.id);
             if (effect) await tryAutoPlace(ctx, effect, true);
-          }, { variant: 'ghost', small: true, icon: '🧠' }),
+          }, { variant: 'ghost', small: true, icon: 'scan' }),
           button('Taruh di tengah atas', () => {
             ctx.mutate((draft) => {
               if (draft.faceEffect) {
@@ -165,7 +166,7 @@ export function effectPanel(ctx: StudioCtx): HTMLElement {
               draft.faceEffect = null;
             }, 'efek');
             ctx.rerenderPanel();
-          }, { variant: 'danger', small: true, icon: '🗑' }),
+          }, { variant: 'danger', small: true, icon: 'trash' }),
         ),
         h('p', {
           class: 'tiny muted',

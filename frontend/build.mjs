@@ -16,6 +16,7 @@ const shared = {
   sourcemap: dev ? 'inline' : false,
   target: ['es2020'],
   legalComments: 'none',
+  external: ['/assets/fonts/*'],
   logLevel: 'info',
 };
 
@@ -50,6 +51,22 @@ const tasks = [
   },
 ];
 
+/** Font di-host sendiri. Tanpa CDN, jadi tetap tampil saat offline/preview. */
+const FONTS = [
+  ['@fontsource/caveat/files/caveat-latin-600-normal.woff2', 'caveat-600.woff2'],
+  ['@fontsource/nunito/files/nunito-latin-400-normal.woff2', 'nunito-400.woff2'],
+  ['@fontsource/nunito/files/nunito-latin-600-normal.woff2', 'nunito-600.woff2'],
+  ['@fontsource/nunito/files/nunito-latin-700-normal.woff2', 'nunito-700.woff2'],
+];
+
+async function copyFonts() {
+  const dir = path.join(outDir, 'assets/fonts');
+  await mkdir(dir, { recursive: true });
+  for (const [from, to] of FONTS) {
+    await cp(path.join(root, 'node_modules', from), path.join(dir, to));
+  }
+}
+
 async function copyHtml() {
   await mkdir(outDir, { recursive: true });
   for (const file of ['index.html', 'admin.html', 'favicon.svg', 'manifest.webmanifest']) {
@@ -71,11 +88,13 @@ async function run() {
   if (watch) {
     const contexts = await Promise.all(tasks.map((t) => esbuild.context(t)));
     await Promise.all(contexts.map((c) => c.watch()));
+    await copyFonts();
     await copyHtml();
     console.log('watch aktif');
     return;
   }
   await Promise.all(tasks.map((t) => esbuild.build(t)));
+  await copyFonts();
   await copyHtml();
   console.log(`build selesai -> ${outDir}`);
 }

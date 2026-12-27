@@ -12,11 +12,12 @@ import { renderEditorPanel, EDITOR_TABS } from '../studio/editor';
 import { renderPhotoStep } from '../studio/photo-step';
 import { attachPreviewInteractions } from '../studio/preview-interact';
 import { button, emptyState, loadingRow } from '../studio/ui-kit';
+import { icon } from '../lib/icons';
 
 const STEPS: Array<{ key: Step; label: string }> = [
-  { key: 'layout', label: 'Pilih layout' },
-  { key: 'photos', label: 'Ambil / unggah foto' },
-  { key: 'editor', label: 'Edit & unduh' },
+  { key: 'layout', label: 'Layout' },
+  { key: 'photos', label: 'Foto' },
+  { key: 'editor', label: 'Editor' },
 ];
 
 export function studioPage(mode: 'booth' | 'manual'): { node: HTMLElement; cleanup: () => void } {
@@ -237,16 +238,16 @@ class Studio implements StudioCtx {
         'div',
         { class: 'btn-row' },
         this.step !== 'layout'
-          ? button('Layout', () => this.setStep('layout'), { variant: 'ghost', small: true, icon: '▦' })
+          ? button('Layout', () => this.setStep('layout'), { variant: 'ghost', small: true, icon: 'layout' })
           : null,
         this.step === 'layout'
           ? button(this.mode === 'booth' ? 'Ke kamera' : 'Mulai unggah', () => this.setStep('photos'), {
               small: true,
-              icon: this.mode === 'booth' ? '📷' : '🖼️',
+              icon: this.mode === 'booth' ? 'camera' : 'image',
             })
           : null,
         this.store.state.photos.some(Boolean)
-          ? button('Edit & unduh', () => this.goDone(), { small: true, icon: '✂️' })
+          ? button('Edit & unduh', () => this.goDone(), { small: true, icon: 'scissors' })
           : null,
         button('Sesi baru', () => this.requestNewSession(), { variant: 'quiet', small: true }),
       ),
@@ -438,7 +439,7 @@ class Studio implements StudioCtx {
           class: 'tab',
           attrs: { type: 'button', role: 'tab', 'aria-selected': String(this.tab === tab.key), id: `tab-${tab.key}` },
         },
-        h('span', { class: 'tab-emoji', text: tab.emoji, attrs: { 'aria-hidden': 'true' } }),
+        icon(tab.icon),
         h('span', { text: tab.label }),
       );
       tabButton.addEventListener('click', () => this.setTab(tab.key));
@@ -465,9 +466,8 @@ class Studio implements StudioCtx {
 
     const undoButton = h('button', {
       class: 'icon-btn',
-      text: '↶',
       attrs: { 'aria-label': 'Undo', title: 'Undo (Ctrl+Z)', type: 'button' },
-    });
+    }, icon('undo'));
     undoButton.disabled = !this.store.canUndo;
     undoButton.addEventListener('click', () => {
       this.store.undo();
@@ -476,9 +476,8 @@ class Studio implements StudioCtx {
 
     const redoButton = h('button', {
       class: 'icon-btn',
-      text: '↷',
       attrs: { 'aria-label': 'Redo', title: 'Redo (Ctrl+Shift+Z)', type: 'button' },
-    });
+    }, icon('redo'));
     redoButton.disabled = !this.store.canRedo;
     redoButton.addEventListener('click', () => {
       this.store.redo();
@@ -487,9 +486,8 @@ class Studio implements StudioCtx {
 
     const resetButton = h('button', {
       class: 'icon-btn',
-      text: '⟲',
       attrs: { 'aria-label': 'Reset editor', title: 'Reset editor', type: 'button' },
-    });
+    }, icon('reset'));
     resetButton.addEventListener('click', () => {
       void this.resetEditor();
     });
@@ -506,8 +504,8 @@ class Studio implements StudioCtx {
       stage,
       h(
         'div',
-        { class: 'tool-row', attrs: { style: 'margin-top:8px' } },
-        button('Muat ulang aset', () => void this.reloadAssetList(), { variant: 'quiet', small: true, icon: '⟳', title: 'Ambil konten terbaru dari server' }),
+        { class: 'tool-row preview-reload', attrs: { style: 'margin-top:8px' } },
+        button('Muat ulang aset', () => void this.reloadAssetList(), { variant: 'quiet', small: true, icon: 'refresh', title: 'Ambil konten terbaru dari server' }),
         h('span', { class: 'tiny muted', text: 'Kalau frame atau stiker baru belum muncul.' }),
       ),
       h(

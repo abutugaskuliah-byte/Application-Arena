@@ -2,6 +2,7 @@
 
 import { getBootstrap } from './assets';
 import { h } from './ui';
+import { icon } from './icons';
 
 export const NAV_ITEMS = [
   { href: '/booth', label: 'Booth Mode' },
@@ -13,16 +14,17 @@ export const NAV_ITEMS = [
 
 export function brandMark(): SVGSVGElement {
   const wrapper = document.createElement('span');
-  wrapper.className = 'brand-mark';
-  wrapper.setAttribute('aria-hidden', 'true');
   wrapper.innerHTML =
-    '<svg viewBox="0 0 64 64" role="img" focusable="false">' +
-    '<rect x="14" y="6" width="36" height="52" rx="6" fill="#FFF6EC"/>' +
-    '<rect x="20" y="12" width="24" height="13" rx="3" fill="#F7C9C1"/>' +
-    '<rect x="20" y="28" width="24" height="13" rx="3" fill="#F2B33D"/>' +
-    '<rect x="20" y="44" width="24" height="8" rx="3" fill="#7BC4A4"/>' +
+    '<svg viewBox="0 0 64 64" role="img" focusable="false" aria-hidden="true">' +
+    '<rect x="13" y="5" width="38" height="54" rx="4" fill="#FBF3E3" stroke="#3B2A21" stroke-width="2.4"/>' +
+    '<rect x="19" y="11" width="26" height="14" rx="1.6" fill="#E8A3AA"/>' +
+    '<rect x="19" y="28" width="26" height="14" rx="1.6" fill="#E4B95B"/>' +
+    '<rect x="19" y="45" width="18" height="6" rx="1.4" fill="#96A582"/>' +
+    '<path d="M41 46c1.6 1.3 3 2.6 4.4 4" stroke="#3B2A21" stroke-width="2" stroke-linecap="round"/>' +
     '</svg>';
-  return wrapper.querySelector('svg') as SVGSVGElement;
+  const svg = wrapper.querySelector('svg') as SVGSVGElement;
+  svg.setAttribute('class', 'brand-mark');
+  return svg;
 }
 
 export function appName(): string {
@@ -65,13 +67,16 @@ export async function renderShell(root: HTMLElement): Promise<{ main: HTMLElemen
 
   const toggle = h('button', {
     class: 'nav-toggle',
-    text: '☰',
     attrs: { 'aria-expanded': 'false', 'aria-controls': 'nav', 'aria-label': 'Buka menu navigasi' },
-  });
+  }, icon('menu', { size: 22 }));
+  const setToggle = (open: boolean) => {
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+    toggle.replaceChildren(icon(open ? 'close' : 'menu', { size: 22 }));
+  };
   toggle.addEventListener('click', () => {
     const open = nav.classList.toggle('open');
-    toggle.setAttribute('aria-expanded', String(open));
-    toggle.textContent = open ? '✕' : '☰';
+    setToggle(open);
   });
 
   const header = h(
@@ -109,67 +114,47 @@ export async function renderShell(root: HTMLElement): Promise<{ main: HTMLElemen
       { class: 'wrap' },
       h(
         'div',
-        { class: 'footer-top' },
+        { class: 'foot-slip' },
         h(
           'div',
-          { class: 'footer-about' },
-          h('a', { class: 'footer-brand', attrs: { href: '/' } }, brandMark(), bootstrap.settings.app_name),
+          { class: 'foot-main' },
+          h(
+            'a',
+            { class: 'footer-brand', attrs: { href: '/' } },
+            brandMark(),
+            h('strong', { text: bootstrap.settings.app_name }),
+            h('span', { class: 'foot-tag', text: 'photobooth kertas' }),
+          ),
           h('p', {
+            class: 'foot-note',
             text:
-              'Photobooth ringan untuk strip, kolase, polaroid, GIF, dan Live Photo. Tanpa akun, tanpa langganan, foto diproses di perangkatmu sendiri.',
+              bootstrap.settings.footer_note ||
+              'Photobooth kecil di browser. Foto tinggal di perangkatmu; yang menumpang server cuma isi lemari dan tautan QR yang umurnya 24 jam.',
           }),
           h(
-            'div',
-            { class: 'btn-row' },
-            linkTo('/booth', 'Booth Mode', 'btn sm butter'),
-            linkTo('/manual', 'Manual Mode', 'btn sm ghost'),
+            'nav',
+            { class: 'foot-links', attrs: { 'aria-label': 'Tautan footer' } },
+            ...['/booth:Booth Mode', '/manual:Manual Mode', '/#galeri:Isi lemari', '/tentang:Tentang', '/kontak:Kontak', '/privasi:Privasi', '/ketentuan:Ketentuan', '/disclaimer:Disclaimer'].map((item) => {
+              const [href, label] = item.split(':');
+              return linkTo(href, label);
+            }),
           ),
         ),
         h(
           'div',
-          {},
-          h('h3', { text: 'Halaman' }),
-          h(
-            'ul',
-            {},
-            ...['/tentang:Tentang', '/privasi:Privasi', '/ketentuan:Ketentuan', '/disclaimer:Disclaimer', '/kontak:Kontak'].map(
-              (item) => {
-                const [href, label] = item.split(':');
-                return h('li', {}, linkTo(href, label));
-              },
-            ),
-          ),
+          { class: 'foot-sign' },
+          h('span', { class: 'foot-scribble', attrs: { 'aria-hidden': 'true' } }, icon('heart', { size: 15 })),
+          h('span', { text: `© ${new Date().getFullYear()} ${bootstrap.settings.app_name}` }),
+          h('span', { class: 'foot-dot', attrs: { 'aria-hidden': 'true' } }),
+          h('span', { text: 'dibuat pakai TypeScript + Canvas' }),
+          // Pintu masuk pengelola konten: sengaja kecil dan tanpa label supaya tidak
+          // mengganggu pengunjung. Keamanan tetap di password, sesi, dan CSRF.
+          h('a', {
+            class: 'footer-i',
+            text: 'i',
+            attrs: { href: '/admin/login', 'aria-label': 'Informasi situs', title: 'Informasi situs' },
+          }),
         ),
-        h(
-          'div',
-          {},
-          h('h3', { text: 'Mode' }),
-          h(
-            'ul',
-            {},
-            h('li', {}, linkTo('/booth', 'Booth Mode (kamera otomatis)')),
-            h('li', {}, linkTo('/manual', 'Manual Mode (upload & kamera)')),
-            h('li', {}, linkTo('/#faq', 'Pertanyaan umum')),
-            h('li', {}, linkTo('/kontak', 'Laporkan masalah')),
-          ),
-        ),
-      ),
-      h(
-        'div',
-        { class: 'footer-bottom' },
-        h('span', { text: `© ${new Date().getFullYear()} ${bootstrap.settings.app_name}` }),
-        h('span', {
-          text:
-            bootstrap.settings.footer_note ||
-            'Dibuat dengan TypeScript, Canvas 2D, dan FastAPI. Tanpa iklan, tanpa pelacak.',
-        }),
-        // Pintu masuk pengelola konten: sengaja kecil dan tanpa label supaya tidak
-        // mengganggu pengunjung. Keamanan tetap di password, sesi, dan CSRF.
-        h('a', {
-          class: 'footer-i',
-          text: 'i',
-          attrs: { href: '/admin/login', 'aria-label': 'Informasi situs', title: 'Informasi situs' },
-        }),
       ),
     ),
   );
@@ -196,8 +181,7 @@ export async function renderShell(root: HTMLElement): Promise<{ main: HTMLElemen
       else anchor.removeAttribute('aria-current');
     });
     nav.classList.remove('open');
-    toggle.setAttribute('aria-expanded', 'false');
-    toggle.textContent = '☰';
+    setToggle(false);
   };
 
   return { main, updateActive };

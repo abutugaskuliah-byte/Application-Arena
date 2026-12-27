@@ -1,6 +1,7 @@
 /** Titik masuk dashboard admin (bundle terpisah dari aplikasi publik). */
 
 import { h, mount, toast } from '../lib/ui';
+import { icon } from '../lib/icons';
 import { errorMessage, logout, me, type AdminUser } from './api';
 import { announcementsSection, categoriesSection, messagesSection } from './content';
 import { dashboardSection } from './dashboard';
@@ -123,7 +124,7 @@ function renderShell(): void {
     h(
       'div',
       { class: 'adm-side-foot' },
-      h('a', { class: 'adm-nav-item', attrs: { href: '/' }, text: 'Buka aplikasi publik ↗' }),
+      h('a', { class: 'adm-nav-item', attrs: { href: '/' }, text: 'Buka aplikasi publik' }),
       logoutButton,
       h('span', { class: 'adm-hint', text: currentUser ? `Masuk sebagai ${currentUser.email}` : '' }),
     ),
@@ -132,7 +133,7 @@ function renderShell(): void {
   const topbar = h(
     'header',
     { class: 'adm-topbar' },
-    h('button', { class: 'adm-burger', text: '☰', attrs: { type: 'button', 'aria-label': 'Buka menu' }, on: { click: () => sidebar.classList.toggle('is-open') } }),
+    h('button', { class: 'adm-burger', attrs: { type: 'button', 'aria-label': 'Buka menu' }, on: { click: () => sidebar.classList.toggle('is-open') } }, icon('menu', { size: 22 })),
     h('div', { class: 'adm-topbar-title' }, h('strong', { text: 'Dashboard konten' }), h('span', { class: 'adm-hint', text: 'Perubahan langsung tampil di aplikasi publik' })),
     h('div', { class: 'adm-topbar-actions' }, h('a', { class: 'adm-btn adm-btn-sm', attrs: { href: '/', target: '_blank', rel: 'noopener' }, text: 'Lihat situs' })),
   );

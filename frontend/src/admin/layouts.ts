@@ -11,6 +11,7 @@ import {
   emptyState,
   errorBox,
   field,
+  admIconButton,
   iconButton,
   loading,
   numberInput,
@@ -407,9 +408,9 @@ function openEditor(layout: AdminLayout | null): void {
           h(
             'div',
             { class: 'adm-row-actions' },
-            iconButton('↑', 'Naikkan urutan', () => moveSlot(index, -1), 'ghost'),
-            iconButton('↓', 'Turunkan urutan', () => moveSlot(index, 1), 'ghost'),
-            iconButton('✕', 'Hapus slot', () => deleteSlot(index), 'danger'),
+            admIconButton('up', 'Naikkan urutan', () => moveSlot(index, -1)),
+            admIconButton('down', 'Turunkan urutan', () => moveSlot(index, 1)),
+            admIconButton('close', 'Hapus slot', () => deleteSlot(index), 'danger'),
           ),
         ),
       );
@@ -417,7 +418,7 @@ function openEditor(layout: AdminLayout | null): void {
     list.append(
       h('button', {
         class: 'adm-btn adm-btn-sm',
-        text: '＋ Tambah slot',
+        text: 'Tambah slot',
         attrs: { type: 'button' },
         on: {
           click: () => {

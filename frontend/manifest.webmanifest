@@ -4,8 +4,8 @@
   "description": "Photobooth tanpa akun: strip, kolase, polaroid, GIF, Live Photo.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FFF7F0",
-  "theme_color": "#E9827A",
+  "background_color": "#F3E8D6",
+  "theme_color": "#F3E8D6",
   "lang": "id",
   "icons": [
     {

@@ -130,7 +130,7 @@ export function contactPage(): HTMLElement {
         h('h1', { text: 'Bicara ke manusia' }),
         h('p', {
           class: 'muted',
-          text: 'Pesan masuk ke dashboard admin beserta emailmu. Kami tidak memakai formulir ini untuk mengirim promo apa pun.',
+          text: 'Pesan masuk ke pengelola situs beserta emailmu. Kami tidak memakai formulir ini untuk mengirim promo apa pun.',
         }),
       ),
       notice ? h('div', { class: 'announce' }, h('strong', { text: 'Catatan:' }), h('span', { text: notice })) : null,
