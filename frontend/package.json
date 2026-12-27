@@ -8,10 +8,12 @@
     "build:dev": "node build.mjs --dev",
     "typecheck": "tsc --noEmit",
     "watch": "node build.mjs --watch",
-    "size": "node build.mjs && node scripts/size-report.mjs"
+    "size": "node build.mjs && node scripts/size-report.mjs",
+    "smoke": "node ../tools/smoke-dom.mjs public && node ../tools/smoke-dom.mjs admin"
   },
   "devDependencies": {
     "esbuild": "0.25.10",
-    "typescript": "5.9.2"
+    "typescript": "5.9.2",
+    "jsdom": "^25.0.1"
   }
 }

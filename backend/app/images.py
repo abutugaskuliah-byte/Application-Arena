@@ -113,6 +113,10 @@ def sanitize_svg(data: bytes) -> bytes:
                 del node.attrib[attr]
 
     walk(root)
+    # Hindari awalan ns0: di hasil akhir supaya SVG tetap rapi dan dikenali
+    # sebagai SVG biasa oleh semua browser.
+    ET.register_namespace("", "http://www.w3.org/2000/svg")
+    ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
     return ET.tostring(root, encoding="utf-8", xml_declaration=False)
 
 

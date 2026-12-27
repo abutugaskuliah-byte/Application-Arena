@@ -50,6 +50,10 @@ export async function renderShell(root: HTMLElement): Promise<{ main: HTMLElemen
   const bootstrap = await getBootstrap();
   document.documentElement.dataset.appName = bootstrap.settings.app_name;
   document.title = `${bootstrap.settings.app_name} — Photobooth tanpa akun`;
+  if (bootstrap.settings.primary_color) {
+    // Warna aksen dari pengaturan admin dipakai langsung oleh CSS publik.
+    document.documentElement.style.setProperty('--pink', bootstrap.settings.primary_color);
+  }
 
   const nav = h('nav', { class: 'nav', attrs: { id: 'nav', 'aria-label': 'Navigasi utama' } });
   const navLinks = new Map<string, HTMLAnchorElement>();
@@ -154,7 +158,18 @@ export async function renderShell(root: HTMLElement): Promise<{ main: HTMLElemen
         'div',
         { class: 'footer-bottom' },
         h('span', { text: `© ${new Date().getFullYear()} ${bootstrap.settings.app_name}` }),
-        h('span', { text: 'Dibuat dengan TypeScript, Canvas 2D, dan FastAPI. Tanpa iklan, tanpa pelacak.' }),
+        h('span', {
+          text:
+            bootstrap.settings.footer_note ||
+            'Dibuat dengan TypeScript, Canvas 2D, dan FastAPI. Tanpa iklan, tanpa pelacak.',
+        }),
+        // Pintu masuk pengelola konten: sengaja kecil dan tanpa label supaya tidak
+        // mengganggu pengunjung. Keamanan tetap di password, sesi, dan CSRF.
+        h('a', {
+          class: 'footer-i',
+          text: 'i',
+          attrs: { href: '/admin/login', 'aria-label': 'Informasi situs', title: 'Informasi situs' },
+        }),
       ),
     ),
   );

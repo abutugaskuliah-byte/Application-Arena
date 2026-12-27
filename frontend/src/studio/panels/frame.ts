@@ -169,6 +169,61 @@ export function framePanel(ctx: StudioCtx): HTMLElement {
           },
           onChange: () => ctx.endGesture(),
         }),
+        frame.asset
+          ? section(
+              'Posisi & rotasi gambar',
+              slider({
+                label: 'Geser kiri/kanan',
+                min: -100,
+                max: 100,
+                value: Math.round((frame.config.offsetX ?? 0) * 100),
+                format: (value) => `${value}%`,
+                onInput: (value) => {
+                  ctx.beginGesture();
+                  ctx.live((draft) => {
+                    draft.frame.config.offsetX = value / 100;
+                  }, 'geser-frame');
+                },
+                onChange: () => ctx.endGesture(),
+              }),
+              slider({
+                label: 'Geser atas/bawah',
+                min: -100,
+                max: 100,
+                value: Math.round((frame.config.offsetY ?? 0) * 100),
+                format: (value) => `${value}%`,
+                onInput: (value) => {
+                  ctx.beginGesture();
+                  ctx.live((draft) => {
+                    draft.frame.config.offsetY = value / 100;
+                  }, 'geser-frame');
+                },
+                onChange: () => ctx.endGesture(),
+              }),
+              slider({
+                label: 'Rotasi gambar',
+                min: -180,
+                max: 180,
+                value: frame.config.rotate ?? 0,
+                format: (value) => `${value}°`,
+                onInput: (value) => {
+                  ctx.beginGesture();
+                  ctx.live((draft) => {
+                    draft.frame.config.rotate = value;
+                  }, 'rotasi-frame');
+                },
+                onChange: () => ctx.endGesture(),
+              }),
+              button('Reset posisi', () => {
+                ctx.mutate((draft) => {
+                  draft.frame.config.offsetX = 0;
+                  draft.frame.config.offsetY = 0;
+                  draft.frame.config.rotate = 0;
+                }, 'reset-frame');
+                ctx.rerenderPanel();
+              }, { variant: 'quiet', small: true, icon: '⟲' }),
+            )
+          : null,
       ),
     );
   }

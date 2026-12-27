@@ -1,11 +1,13 @@
 /** Kelola stiker (PNG transparan dengan kategori dan tag). */
 
 import { h, mount, toast } from '../lib/ui';
-import { adminApi, errorMessage, storedPath } from './api';
+import { adminApi, errorMessage, storedPath, uploadAsset } from './api';
 import type { AdminCategory, AdminSticker, UploadedAsset } from './types';
+import { stickerPreview } from './preview';
 import {
   askDelete,
   card,
+  bulkUploader,
   emptyState,
   errorBox,
   field,
@@ -63,6 +65,12 @@ function render(host: HTMLElement): void {
   mount(
     host,
     sectionHead('Stiker', 'Tempelan lucu untuk mempercantik strip.', 'Stiker baru', () => openEditor(null)),
+    bulkUploader({
+      label: 'Unggah banyak stiker',
+      accept: 'image/png,image/webp,image/svg+xml',
+      hint: 'Berkas masuk sebagai draf. Periksa pratinjau lalu tayangkan.',
+      onFiles: (files) => bulkCreate(host, files),
+    }),
     card(
       `${cache.length} stiker`,
       cache.length
@@ -71,6 +79,38 @@ function render(host: HTMLElement): void {
     ),
     h('p', { class: 'adm-hint', text: 'Stiker wajib punya berkas sebelum bisa ditayangkan. Server otomatis membuat thumbnail dan menghapus latar putih hanya bila kamu memintanya di editor pengguna.' }),
   );
+}
+
+async function bulkCreate(host: HTMLElement, files: File[]): Promise<void> {
+  let created = 0;
+  const failures: string[] = [];
+  for (const file of files) {
+    try {
+      const uploaded = await uploadAsset(file, 'sticker');
+      const name = file.name.replace(/\.[^.]+$/, '').slice(0, 60) || 'Stiker unggahan';
+      await adminApi('/stickers', {
+        method: 'POST',
+        body: {
+          name,
+          category_id: categories[0]?.id ?? null,
+          tags: [],
+          status: 'draft',
+          sort_order: 300,
+          asset: storedPath(uploaded.asset),
+          thumb: storedPath(uploaded.thumb ?? uploaded.asset),
+        },
+      });
+      created += 1;
+    } catch (error) {
+      failures.push(`${file.name}: ${errorMessage(error)}`);
+    }
+  }
+  toast(
+    `${created} stiker dibuat${failures.length ? `, ${failures.length} gagal` : ''}.`,
+    { type: created ? 'success' : 'error' },
+  );
+  if (failures.length) toast(failures[0], 'error');
+  await reload(host);
 }
 
 async function setStatus(host: HTMLElement, sticker: AdminSticker): Promise<void> {
@@ -116,10 +156,16 @@ function openEditor(sticker: AdminSticker | null): void {
   );
   const sortInput = numberInput({ value: sticker?.sort_order ?? 300, min: 0, max: 9999 });
 
+  const previewHost = h('div', {});
+  const refreshPreview = () => {
+    mount(previewHost, stickerPreview(state.thumb ?? state.asset, nameInput.value || 'Stiker'));
+  };
+
   const body = h(
     'div',
     { class: 'adm-form' },
     field('Nama stiker', nameInput),
+    previewHost,
     field(
       'Berkas stiker',
       uploader({
@@ -131,6 +177,7 @@ function openEditor(sticker: AdminSticker | null): void {
         onUploaded: (asset: UploadedAsset) => {
           state.asset = asset.asset;
           state.thumb = asset.thumb ?? asset.asset;
+          refreshPreview();
         },
       }),
     ),
@@ -138,6 +185,8 @@ function openEditor(sticker: AdminSticker | null): void {
     field('Tag', tagInput, { hint: 'Pisahkan dengan koma, dipakai pada filter galeri.' }),
     field('Urutan', sortInput),
   );
+  nameInput.addEventListener('input', refreshPreview);
+  refreshPreview();
 
   openModal({
     title: sticker ? `Edit stiker · ${sticker.name}` : 'Stiker baru',

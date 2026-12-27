@@ -418,8 +418,8 @@ async def create_frame(request: Request) -> dict[str, Any]:
     status = validate_status(body.get("status"))
     asset = body.get("asset") or None
     thumb = body.get("thumb") or None
-    if kind in {"image", "overlay"} and not asset:
-        raise bad_request("Frame gambar/overlay wajib punya berkas yang diunggah.")
+    if status == "publish" and kind in {"image", "overlay"} and not asset:
+        raise bad_request("Frame gambar/overlay wajib punya berkas sebelum ditayangkan.")
     validate_publish_requirements(status=status, asset_path=asset if kind in {"image", "overlay"} else "inline", kind_label="Frame")
     now = clock.iso()
     frame_id = db.execute(
@@ -447,8 +447,8 @@ async def update_frame(frame_id: int, request: Request) -> dict[str, Any]:
     status = validate_status(body.get("status", row["status"]))
     asset = body.get("asset", row["asset_path"])
     thumb = body.get("thumb", row["thumb_path"])
-    if kind in {"image", "overlay"} and not asset:
-        raise bad_request("Frame gambar/overlay wajib punya berkas.")
+    if status == "publish" and kind in {"image", "overlay"} and not asset:
+        raise bad_request("Frame gambar/overlay wajib punya berkas sebelum ditayangkan.")
     name = require_text(body.get("name", row["name"]), "Nama frame", max_len=80)
     db.execute(
         "UPDATE frames SET name = ?, kind = ?, category_id = ?, tags = ?, config = ?, asset_path = ?,"

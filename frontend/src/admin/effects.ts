@@ -3,6 +3,7 @@
 import { h, mount, toast } from '../lib/ui';
 import { adminApi, errorMessage, storedPath } from './api';
 import type { AdminEffect, UploadedAsset } from './types';
+import { effectPreview } from './preview';
 import {
   askDelete,
   card,
@@ -115,10 +116,25 @@ function openEditor(effect: AdminEffect | null): void {
   );
   const sortInput = numberInput({ value: effect?.sort_order ?? 100, min: 0, max: 9999 });
 
+  const previewHost = h('div', {});
+  const refreshPreview = () => {
+    mount(
+      previewHost,
+      effectPreview(
+        state.thumb ?? state.asset,
+        anchorSelect.value,
+        Number(scaleInput.value),
+        Number(offsetXInput.value),
+        Number(offsetYInput.value),
+      ),
+    );
+  };
+
   const body = h(
     'div',
     { class: 'adm-form' },
     field('Nama efek', nameInput),
+    previewHost,
     field(
       'Berkas overlay',
       uploader({
@@ -130,6 +146,7 @@ function openEditor(effect: AdminEffect | null): void {
         onUploaded: (asset: UploadedAsset) => {
           state.asset = asset.asset;
           state.thumb = asset.thumb ?? asset.asset;
+          refreshPreview();
         },
       }),
     ),
@@ -138,6 +155,11 @@ function openEditor(effect: AdminEffect | null): void {
     h('div', { class: 'adm-grid-2' }, field('Rotasi', rotateSelect), field('Status', statusSelect)),
     field('Urutan', sortInput),
   );
+  for (const input of [anchorSelect, scaleInput, offsetXInput, offsetYInput]) {
+    input.addEventListener('input', refreshPreview);
+    input.addEventListener('change', refreshPreview);
+  }
+  refreshPreview();
 
   openModal({
     title: effect ? `Edit efek · ${effect.name}` : 'Efek wajah baru',

@@ -2,6 +2,7 @@
 
 import { saveDraft } from './idb';
 import type {
+  FilterPreset,
   FooterConfig,
   Layout,
   LayoutDefinition,
@@ -68,6 +69,7 @@ export function createSession(layout: Layout, mode: 'booth' | 'manual'): Session
     transparentBackground: definition.background.type === 'transparent',
     stripShadow: false,
     faceEffect: null,
+    filterPreset: 'normal',
     liveClip: null,
     liveClipFormat: null,
     downloaded: false,
@@ -254,6 +256,7 @@ export interface SerializedSession {
   transparentBackground: boolean;
   stripShadow: boolean;
   faceEffect: SessionState['faceEffect'];
+  filterPreset?: FilterPreset;
   createdAt: string;
   savedAt: string;
 }
@@ -289,6 +292,7 @@ export async function serializeSession(state: SessionState): Promise<SerializedS
     transparentBackground: state.transparentBackground,
     stripShadow: state.stripShadow,
     faceEffect: state.faceEffect,
+    filterPreset: state.filterPreset,
     createdAt: state.createdAt,
     savedAt: new Date().toISOString(),
   };
@@ -340,6 +344,7 @@ export async function hydrateSession(data: SerializedSession): Promise<SessionSt
     transparentBackground: data.transparentBackground,
     stripShadow: data.stripShadow,
     faceEffect: data.faceEffect ?? null,
+    filterPreset: data.filterPreset ?? 'normal',
     liveClip: null,
     liveClipFormat: null,
     downloaded: false,

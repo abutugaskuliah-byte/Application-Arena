@@ -131,3 +131,22 @@ def test_spa_404_and_robots(client: TestClient) -> None:
     robots = client.get("/robots.txt")
     assert robots.status_code == 200
     assert "Disallow: /admin" in robots.text
+
+
+def test_assets_are_cacheable(client: TestClient) -> None:
+    response = client.get("/assets/app.css")
+    assert response.status_code == 200
+    assert "immutable" in response.headers.get("cache-control", "")
+
+
+def test_icon_and_manifest_have_correct_type(client: TestClient) -> None:
+    icon = client.get("/favicon.svg")
+    assert icon.status_code == 200
+    assert icon.headers["content-type"].startswith("image/svg+xml")
+
+    manifest = client.get("/manifest.webmanifest")
+    assert manifest.status_code == 200
+    assert manifest.headers["content-type"].startswith("application/manifest+json")
+    body = manifest.json()
+    assert body["name"]
+    assert body["start_url"] == "/"

@@ -53,9 +53,29 @@ def _active_announcement() -> dict[str, Any] | None:
 @router.get("/bootstrap")
 def bootstrap() -> dict[str, Any]:
     settings = public_settings()
-    categories = [category_dict(r) for r in db.query_all(
-        "SELECT * FROM asset_categories WHERE is_active = 1 ORDER BY kind, sort_order, id"
-    )]
+    # Hanya kategori yang punya aset publish, supaya pengguna tidak melihat
+    # kategori kosong di galeri.
+    used_ids = {
+        (row["kind"], row["category_id"])
+        for row in db.query_all(
+            "SELECT 'frame' AS kind, category_id FROM frames WHERE status = 'publish' AND category_id IS NOT NULL"
+            " UNION SELECT 'sticker', category_id FROM stickers WHERE status = 'publish' AND category_id IS NOT NULL"
+        )
+    }
+    used_slugs = {
+        (row["kind"], row["category"].lower())
+        for row in db.query_all(
+            "SELECT 'layout' AS kind, category FROM layouts WHERE status = 'publish'"
+            " UNION SELECT 'font', category FROM fonts WHERE status = 'publish'"
+        )
+    }
+    categories = [
+        category_dict(row)
+        for row in db.query_all(
+            "SELECT * FROM asset_categories WHERE is_active = 1 ORDER BY kind, sort_order, id"
+        )
+        if (row["kind"], row["id"]) in used_ids or (row["kind"], row["slug"]) in used_slugs
+    ]
     counts = {
         "frames": db.scalar("SELECT COUNT(*) FROM frames WHERE status = 'publish'") or 0,
         "stickers": db.scalar("SELECT COUNT(*) FROM stickers WHERE status = 'publish'") or 0,

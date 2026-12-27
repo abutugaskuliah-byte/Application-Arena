@@ -1,6 +1,7 @@
 /** Langkah foto: Booth Mode (kamera otomatis) dan Manual Mode (unggah/kamera). */
 
 import { CameraError, livePhotoSupport } from '../lib/camera';
+import { PRESETS, getPreset } from '../lib/filters';
 import { h, mount } from '../lib/ui';
 import { linkTo } from '../lib/shell';
 import type { StudioCtx } from './context';
@@ -121,6 +122,8 @@ function cameraStage(ctx: StudioCtx, prefs: PhotoPrefs, overlay: HTMLElement): H
     dataset: { mirror: String(prefs.mirror), grid: String(prefs.grid) },
   });
   if (ctx.camera.isReady) {
+    const preview = getPreset(ctx.state().filterPreset ?? 'normal');
+    ctx.camera.video.style.filter = preview.filter === 'none' ? '' : preview.filter;
     stage.append(ctx.camera.video);
     stage.append(h('span', { class: 'cam-badge', text: prefs.mirror ? 'Cermin aktif' : 'Tanpa cermin' }));
   } else {
@@ -178,6 +181,43 @@ async function startCamera(ctx: StudioCtx, prefs: PhotoPrefs): Promise<void> {
 function cameraControls(ctx: StudioCtx, prefs: PhotoPrefs): HTMLElement {
   const devices = ctx.camera.availableDevices;
   const controls = h('div', { class: 'stack' });
+  const preset = ctx.state().filterPreset ?? 'normal';
+
+  controls.append(
+    h(
+      'div',
+      { class: 'field' },
+      h('span', { class: 'field-label', text: 'Filter kamera' }),
+      h(
+        'div',
+        { class: 'preset-row', attrs: { role: 'group', 'aria-label': 'Filter yang dipakai saat memotret' } },
+        ...PRESETS.map((item) =>
+          h('button', {
+            class: 'chip',
+            text: item.label,
+            attrs: { type: 'button', 'aria-pressed': String(item.id === preset) },
+            on: {
+              click: () => {
+                ctx.mutate((draft) => {
+                  draft.filterPreset = item.id;
+                  for (const photo of draft.photos) {
+                    if (photo) photo.preset = item.id;
+                  }
+                }, 'filter-kamera');
+                ctx.notify(
+                  item.id === 'normal'
+                    ? 'Filter kamera dimatikan untuk jepretan berikutnya.'
+                    : `Filter ${item.label} dipakai untuk jepretan berikutnya dan semua foto di sesi ini.`,
+                  'success',
+                );
+              },
+            },
+          }),
+        ),
+      ),
+      h('p', { class: 'tiny muted', text: 'Filter berlaku untuk jepretan dan unggahan berikutnya, dan langsung diterapkan ke foto yang sudah ada. Penyesuaian halus ada di tab Efek.' }),
+    ),
+  );
 
   controls.append(
     segmented({
@@ -431,6 +471,8 @@ async function runBoothSession(ctx: StudioCtx, prefs: PhotoPrefs, onlySlot?: num
       if (prefs.flash) flashScreen();
       if (prefs.sound) playShutter();
       const photo = photoFromCapture(capture);
+      const preset = ctx.state().filterPreset ?? 'normal';
+      if (photo.preset === 'normal') photo.preset = preset;
       ctx.mutate((draft) => {
         draft.photos[index] = photo;
       }, 'jepret');

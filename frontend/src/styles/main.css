@@ -692,6 +692,14 @@ a:hover {
   scrollbar-width: thin;
   margin-bottom: 16px;
 }
+.preset-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
 .chip {
   border: 2px solid var(--ink);
   background: var(--paper);
@@ -890,6 +898,30 @@ a:hover {
   color: #d8c9c0;
   font-size: 0.9rem;
   max-width: 40ch;
+}
+.footer-i {
+  margin-left: auto;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 246, 236, 0.28);
+  color: #F3E7DC;
+  font-family: var(--font-serif, Georgia, serif);
+  font-style: italic;
+  font-size: 0.9rem;
+  line-height: 1;
+  text-decoration: none;
+  opacity: 0.5;
+  transition: opacity 0.15s ease;
+}
+.footer-i:hover,
+.footer-i:focus-visible {
+  opacity: 1;
+  text-decoration: none;
 }
 .footer-bottom {
   margin-top: 30px;

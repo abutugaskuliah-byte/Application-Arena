@@ -334,17 +334,20 @@ function frameBase(
     case 'image': {
       const image = frame.asset ? assets.images.get(frame.asset) : null;
       if (image) {
-        drawImageCover(
-          ctx,
-          image,
-          (image as HTMLImageElement).naturalWidth || width,
-          (image as HTMLImageElement).naturalHeight || height,
-          0,
-          0,
-          width,
-          height,
-          config.mode ?? 'cover',
-        );
+        const naturalWidth = (image as HTMLImageElement).naturalWidth || width;
+        const naturalHeight = (image as HTMLImageElement).naturalHeight || height;
+        const shiftX = (config.offsetX ?? 0) * width;
+        const shiftY = (config.offsetY ?? 0) * height;
+        const rotation = ((config.rotate ?? 0) * Math.PI) / 180;
+        if (shiftX || shiftY || rotation) {
+          ctx.save();
+          ctx.translate(width / 2 + shiftX, height / 2 + shiftY);
+          if (rotation) ctx.rotate(rotation);
+          drawImageCover(ctx, image, naturalWidth, naturalHeight, -width / 2, -height / 2, width, height, config.mode ?? 'cover');
+          ctx.restore();
+        } else {
+          drawImageCover(ctx, image, naturalWidth, naturalHeight, 0, 0, width, height, config.mode ?? 'cover');
+        }
       } else {
         ctx.fillStyle = config.background ?? '#FFF6EC';
         ctx.fillRect(0, 0, width, height);
@@ -366,13 +369,18 @@ function frameOverlay(ctx: Ctx, state: SessionState, assets: RenderAssets, width
     if (image) {
       ctx.save();
       ctx.globalAlpha = config.opacity ?? 1;
+      const shiftX = (config.offsetX ?? 0) * width;
+      const shiftY = (config.offsetY ?? 0) * height;
+      const rotation = ((config.rotate ?? 0) * Math.PI) / 180;
+      ctx.translate(width / 2 + shiftX, height / 2 + shiftY);
+      if (rotation) ctx.rotate(rotation);
       drawImageCover(
         ctx,
         image,
         (image as HTMLImageElement).naturalWidth || width,
         (image as HTMLImageElement).naturalHeight || height,
-        0,
-        0,
+        -width / 2,
+        -height / 2,
         width,
         height,
         'stretch',

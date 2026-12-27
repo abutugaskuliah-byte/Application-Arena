@@ -21,13 +21,13 @@ export function renderLogin(onSuccess: () => void): void {
   const form = h(
     'form',
     { class: 'adm-login-card' },
-    h('h1', { text: 'Masuk sebagai admin' }),
-    h('p', { class: 'adm-hint', text: 'Dasbor ini hanya untuk mengelola konten: frame, stiker, layout, font, efek, pengumuman, dan pengaturan. Pengguna biasa tidak butuh akun dan tidak melihat halaman ini.' }),
+    h('h1', { text: 'Masuk' }),
+    h('p', { class: 'adm-hint', text: 'Halaman ini untuk pengelola konten. Pengunjung biasa tidak perlu masuk untuk memakai LensaStrip.' }),
     h('label', { class: 'adm-field' }, h('span', { text: 'Email' }), email),
     h('label', { class: 'adm-field' }, h('span', { text: 'Password' }), password),
     errorHost,
     submit,
-    h('p', { class: 'adm-hint', text: 'Lupa password? Jalankan skrip reset di server (lihat README bagian Backup & pemulihan). Tidak ada tautan reset lewat email demi keamanan.' }),
+    h('p', { class: 'adm-hint', text: 'Lupa password? Minta pengelola server menjalankan skrip reset. Tidak ada reset lewat email.' }),
     h('a', { class: 'adm-hint', attrs: { href: '/' }, text: '← Kembali ke aplikasi publik' }),
   );
 
@@ -57,7 +57,7 @@ export function renderLogin(onSuccess: () => void): void {
     h(
       'div',
       { class: 'adm-login-wrap' },
-      h('div', { class: 'adm-login-brand' }, h('span', { class: 'adm-logo-dot' }), h('span', { text: 'LensaStrip Admin' })),
+      h('div', { class: 'adm-login-brand' }, h('span', { class: 'adm-logo-dot' }), h('span', { text: 'LensaStrip' })),
       form,
     ),
   );

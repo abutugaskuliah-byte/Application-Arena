@@ -35,7 +35,7 @@ Aplikasi ini **berjalan penuh** dengan dua bagian:
 
 - Login Argon2id, sesi HttpOnly + SameSite Strict, CSRF per sesi, rate limit login, dan penguncian akun bertahap.
 - **Ringkasan** (jumlah konten, statistik QR, pesan terbaru, log aktivitas).
-- **Frame**, **Stiker**, **Font WOFF2**, **Efek Wajah** — CRUD + unggah dengan validasi gambar, penghapusan EXIF, kompresi otomatis, thumbnail WebP, sanitasi SVG.
+- **Frame**, **Stiker**, **Font WOFF2**, **Efek Wajah** — CRUD + unggah satu/banyak berkas sekaligus, validasi gambar, penghapusan EXIF, kompresi otomatis, thumbnail WebP, sanitasi SVG, dan pratinjau di strip/ilustrasi wajah contoh.
 - **Layout editor visual**: seret slot di kanvas, ubah ukuran dari sudut, pilih mask (persegi/sudut/lingkaran/oval/hati/bintang), atur gap, latar solid/transparan, dan area footer. Duplikat layout; layout bawaan tidak bisa dihapus.
 - **Kategori & tag** per jenis aset, **Pengumuman** berjadwal, **Pesan kontak** (baca/tandai/hapus, balas lewat email), **Pengaturan** (nama, tagline, warna utama, logo, footer, efek wajah on/off, mode pemeliharaan, batas ukuran, pembersihan QR, ganti password).
 
@@ -66,7 +66,7 @@ frontend/
   src/workers/       gif.worker.ts
   src/styles/        main.css, admin.css
   build.mjs          esbuild: app.js, admin.js, gif-worker.js, app.css, admin.css
-tests/               pytest: publik, QR, admin (30 uji integrasi)
+tests/               pytest: publik, QR, admin, unit validasi (51 uji)
 tools/               make_seed_assets.py, reset_admin_password.py, run_dev.sh
 deploy/              docker-compose.yml, nginx.conf, lensastrip.service, backup, restore
 ```
@@ -98,7 +98,7 @@ export DATA_DIR=./data
 ./.venv/bin/python -m uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000
 ```
 
-Buka <http://localhost:8000>. Dashboard admin di <http://localhost:8000/admin>.
+Buka <http://localhost:8000>. Dashboard admin di <http://localhost:8000/admin/login> — di situs publik, pintu masuknya hanya huruf **i** kecil di ujung kanan footer, tanpa label Admin, tanpa ikon gembok, dan tidak pernah muncul di navigasi.
 
 Saat pertama dijalankan, aplikasi otomatis:
 
@@ -128,13 +128,19 @@ halaman publik 500 KB, dashboard admin 400 KB (terpisah), worker GIF dimuat hany
 
 ```bash
 ./.venv/bin/python -m pytest tests -q
+
+# smoke DOM memakai jsdom terhadap server yang sedang jalan di :8000
+cd frontend && npm install          # jsdom ikut sebagai devDependency
+npm run smoke
 ```
 
-30 uji integrasi memakai `TestClient` (ASGI in-process, folder data sementara) dan benar-benar menjalankan lifespan, seeding, middleware, serta validasi:
+51 uji pytest memakai `TestClient` (ASGI in-process, folder data sementara) dan benar-benar menjalankan lifespan, seeding, middleware, serta validasi:
 
 - endpoint publik: bootstrap, layout (mask & jumlah slot), paginasi/filter frame, stiker, font, efek wajah (termasuk saklar admin), header cache media, CSP, SPA routing, robots.txt;
 - QR: unggah, metadata, SVG QR, unduh berkas, pencabutan, kedaluwarsa, pembersihan, penolakan tipe berkas berbahaya;
-- admin: wajib sesi, CSRF, login salah, CRUD frame/stiker/layout/efek/kategori/pengumuman, aturan publish, layout keluar kanvas, layout bawaan tidak bisa dihapus, unggah & sanitasi SVG, pengaturan memengaruhi API publik, pesan kontak, ganti password, log aktivitas.
+- admin: wajib sesi, CSRF, login salah, CRUD frame/stiker/layout/efek/kategori/pengumuman, aturan publish, layout keluar kanvas, layout bawaan tidak bisa dihapus, unggah & sanitasi SVG, pengaturan memengaruhi API publik, pesan kontak, ganti password, log aktivitas;
+- smoke DOM (jsdom) untuk alur nyata di browser tiruan: beranda → Booth → Manual (unggah foto) → 7 tab editor → unduh PNG → buat & cabut QR; serta admin: semua bagian, unggah banyak frame, tayangkan lalu cek API publik, font/efek baru, dan pesan kontak;
+- unit & keamanan: magic bytes tiap format, batas dimensi, font wajib WOFF2, sanitasi SVG (script/onload/javascript:/foreignObject), hash Argon2id, flag cookie `HttpOnly`/`Secure`/`SameSite`, daftar tabel wajib, QR kedaluwarsa 24 jam dengan waktu palsu, cleanup berkas, cabut tautan, halaman QR `noindex`.
 
 ---
 

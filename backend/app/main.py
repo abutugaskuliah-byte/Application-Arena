@@ -19,6 +19,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.exceptions import HTTPException
 
 from . import clock, db, qr_service, security, seed
 from .config import get_settings
@@ -84,6 +85,9 @@ def create_app() -> FastAPI:
             "Permissions-Policy", "camera=(self), microphone=(self), geolocation=()"
         )
         path = request.url.path
+        if path.startswith("/assets/") and response.status_code == 200:
+            # Nama berkas diberi versi lewat query (?v=...) saat build.
+            response.headers.setdefault("Cache-Control", "public, max-age=31536000, immutable")
         if path.startswith("/admin") or path.startswith("/api/admin"):
             response.headers.setdefault("X-Robots-Tag", "noindex, nofollow")
         if not path.startswith("/media/"):
@@ -177,6 +181,14 @@ def create_app() -> FastAPI:
             headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'"
         return FileResponse(file_path, media_type=media_type, headers=headers)
 
+    @app.get("/favicon.svg", include_in_schema=False)
+    def favicon() -> Response:
+        return _root_asset("favicon.svg", "image/svg+xml")
+
+    @app.get("/manifest.webmanifest", include_in_schema=False)
+    def manifest() -> Response:
+        return _root_asset("manifest.webmanifest", "application/manifest+json")
+
     @app.get("/robots.txt", include_in_schema=False)
     def robots() -> PlainTextResponse:
         return PlainTextResponse(
@@ -217,6 +229,17 @@ def create_app() -> FastAPI:
     return app
 
 
+def _root_asset(name: str, media_type: str) -> Response:
+    path = _frontend_file(name)
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="Berkas tidak ditemukan.")
+    return FileResponse(
+        path,
+        media_type=media_type,
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
+
+
 def _frontend_file(name: str) -> Path:
     return get_settings().frontend_dir / name
 
@@ -229,8 +252,13 @@ def _spa_response(request: Request | None = None, status_code: int = 200) -> Res
             status_code=503,
         )
     headers = {"Cache-Control": "no-cache, must-revalidate"}
-    if status_code == 404:
-        headers["X-Robots-Tag"] = "noindex"
+    path = request.url.path if request is not None else ""
+    if status_code == 404 or path.startswith("/qr/"):
+        headers["X-Robots-Tag"] = "noindex, nofollow"
+    if path.startswith("/qr/"):
+        # Halaman unduhan bersifat sementara dan privat.
+        headers["Cache-Control"] = "private, no-store"
+        headers["Referrer-Policy"] = "no-referrer"
     return FileResponse(index, media_type="text/html; charset=utf-8", headers=headers, status_code=status_code)
 
 

@@ -85,12 +85,14 @@ export function photoFromCapture(capture: { bitmap: ImageBitmap; blob: Blob; thu
 export function addPhotos(ctx: StudioCtx, photos: Photo[], startIndex?: number): number {
   const state = ctx.state();
   const slots = state.layout.slots.length;
+  const preset = state.filterPreset ?? 'normal';
   let filled = 0;
   ctx.mutate((draft) => {
     let index = startIndex ?? nextEmptySlot(draft);
     for (const photo of photos) {
       if (index < 0) index = nextEmptySlot(draft);
       if (index < 0 || index >= slots) break;
+      if (photo.preset === 'normal') photo.preset = preset;
       draft.photos[index] = photo;
       filled += 1;
       index = nextEmptySlot(draft);

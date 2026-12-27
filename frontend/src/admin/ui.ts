@@ -213,6 +213,44 @@ export function openModal(options: {
 }
 
 /* ---------------------------------------------------------------- upload */
+/** Tombol unggah beberapa berkas sekaligus (dipakai frame & stiker). */
+export function bulkUploader(options: {
+  label: string;
+  accept: string;
+  hint?: string;
+  onFiles: (files: File[]) => Promise<void>;
+}): HTMLElement {
+  const input = h('input', { attrs: { type: 'file', accept: options.accept, multiple: 'true' } }) as HTMLInputElement;
+  input.style.display = 'none';
+  const status = h('span', { class: 'adm-hint', text: options.hint ?? '' });
+  const button = h('button', {
+    class: 'adm-btn',
+    text: options.label,
+    attrs: { type: 'button' },
+    on: {
+      click: () => input.click(),
+    },
+  }) as HTMLButtonElement;
+
+  input.addEventListener('change', async () => {
+    const files = Array.from(input.files ?? []);
+    input.value = '';
+    if (!files.length) return;
+    button.disabled = true;
+    const original = button.textContent;
+    button.textContent = 'Mengunggah…';
+    status.textContent = `${files.length} berkas diproses…`;
+    try {
+      await options.onFiles(files);
+    } finally {
+      button.disabled = false;
+      button.textContent = original;
+    }
+  });
+
+  return h('div', { class: 'adm-bulk' }, input, button, status);
+}
+
 export function uploader(options: {
   expect: 'frame' | 'sticker' | 'font' | 'logo' | 'face_effect';
   accept: string;

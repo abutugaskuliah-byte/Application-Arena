@@ -215,6 +215,12 @@ def validate_frame_config(kind: str, config: Any) -> dict[str, Any]:
         mode = config.get("mode") or ("cover" if kind == "image" else "contain")
         clean["mode"] = mode if mode in {"cover", "contain", "stretch"} else "cover"
         clean["opacity"] = require_float(config.get("opacity", 1.0), "Opasitas frame", minimum=0.0, maximum=1.0)
+        if "offsetX" in config:
+            clean["offsetX"] = require_float(config.get("offsetX"), "Geser horizontal", minimum=-1.0, maximum=1.0)
+        if "offsetY" in config:
+            clean["offsetY"] = require_float(config.get("offsetY"), "Geser vertikal", minimum=-1.0, maximum=1.0)
+        if "rotate" in config:
+            clean["rotate"] = require_int(config.get("rotate"), "Rotasi frame", minimum=-180, maximum=180)
     return clean
 
 

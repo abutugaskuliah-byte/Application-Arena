@@ -1,8 +1,9 @@
 /** Kelola frame: warna, gradasi, pola, gambar, dan overlay transparan. */
 
 import { h, mount, toast } from '../lib/ui';
-import { adminApi, errorMessage, storedPath } from './api';
+import { adminApi, errorMessage, storedPath, uploadAsset } from './api';
 import { PATTERN_OPTIONS } from '../lib/patterns';
+import { framePreview } from './preview';
 import type { AdminCategory, AdminFrame, UploadedAsset } from './types';
 import {
   askDelete,
@@ -12,6 +13,7 @@ import {
   emptyState,
   errorBox,
   field,
+  bulkUploader,
   iconButton,
   loading,
   numberInput,
@@ -78,12 +80,59 @@ function renderTable(host: HTMLElement): void {
   mount(
     host,
     sectionHead('Frame', 'Bingkai yang membungkus strip foto. Konten bawaan boleh diedit, tapi jangan dihapus semua — pengguna butuh pilihan.', 'Frame baru', () => openEditor(null)),
+    bulkUploader({
+      label: 'Unggah banyak frame',
+      accept: 'image/png,image/webp,image/jpeg,image/svg+xml',
+      hint: 'Setiap berkas menjadi frame overlay draf. Tayangkan setelah memeriksa hasilnya.',
+      onFiles: (files) => bulkCreate(host, files),
+    }),
     card(
       `${cache.length} frame`,
       cache.length ? table(['Pratinjau', 'Nama', 'Kategori', 'Status', 'Urutan', 'Dipakai', 'Aksi'], rows) : emptyState('Belum ada frame. Tambahkan frame pertama untuk mulai.', 'Frame baru', () => openEditor(null)),
     ),
     h('p', { class: 'adm-hint', text: 'Urutan kecil tampil lebih dulu di galeri pengguna. Frame "draft" tidak tampil di aplikasi publik.' }),
   );
+}
+
+async function bulkCreate(host: HTMLElement, files: File[]): Promise<void> {
+  let created = 0;
+  const failures: string[] = [];
+  for (const file of files) {
+    try {
+      const uploaded = await uploadAsset(file, 'frame');
+      const name = file.name.replace(/\.[^.]+$/, '').slice(0, 60) || 'Frame unggahan';
+      await adminApi('/frames', {
+        method: 'POST',
+        body: {
+          name,
+          kind: 'overlay',
+          category_id: categories[0]?.id ?? null,
+          tags: [],
+          config: {
+            background: '#FFF6EC',
+            border: { width: 0, color: '#3B2A23', radius: 18, style: 'solid' },
+            shadow: true,
+            mode: 'contain',
+            opacity: 1,
+          },
+          status: 'draft',
+          badge: null,
+          sort_order: 300,
+          asset: storedPath(uploaded.asset),
+          thumb: storedPath(uploaded.thumb ?? uploaded.asset),
+        },
+      });
+      created += 1;
+    } catch (error) {
+      failures.push(`${file.name}: ${errorMessage(error)}`);
+    }
+  }
+  toast(
+    `${created} frame dibuat${failures.length ? `, ${failures.length} gagal` : ''}.`,
+    { type: created ? 'success' : 'error' },
+  );
+  if (failures.length) toast(failures[0], 'error');
+  await reload(host);
 }
 
 async function toggleStatus(host: HTMLElement, frame: AdminFrame): Promise<void> {
@@ -169,6 +218,11 @@ function openEditor(frame: AdminFrame | null): void {
 
   const configHost = h('div', { class: 'adm-form' });
   const assetHost = h('div', {});
+  const previewHost = h('div', {});
+
+  const refreshPreview = () => {
+    mount(previewHost, framePreview({ kind: state.kind, asset: state.asset, config }));
+  };
 
   function buildAssetArea(): void {
     if (state.kind !== 'image' && state.kind !== 'overlay') {
@@ -187,6 +241,7 @@ function openEditor(frame: AdminFrame | null): void {
           onUploaded: (asset: UploadedAsset) => {
             state.asset = asset.asset;
             state.thumb = asset.thumb ?? asset.asset;
+            refreshPreview();
           },
         }),
         { hint: 'Gunakan PNG transparan untuk overlay. Gambar penuh akan menutup seluruh strip.' },
@@ -304,7 +359,11 @@ function openEditor(frame: AdminFrame | null): void {
     state.kind = kindSelect.value as AdminFrame['kind'];
     buildConfig();
     buildAssetArea();
+    refreshPreview();
   });
+  configHost.addEventListener('input', refreshPreview);
+  configHost.addEventListener('change', refreshPreview);
+  statusSelect.addEventListener('change', refreshPreview);
 
   body.append(
     h('div', { class: 'adm-grid-2' }, field('Nama frame', nameInput), field('Jenis', kindSelect)),
@@ -312,11 +371,13 @@ function openEditor(frame: AdminFrame | null): void {
     field('Tag', tagInput, { hint: 'Pisahkan dengan koma. Dipakai untuk pencarian di galeri.' }),
     h('div', { class: 'adm-grid-2' }, field('Status', statusSelect), field('Urutan', sortInput)),
     assetHost,
+    previewHost,
     h('h3', { class: 'adm-form-title', text: 'Tampilan' }),
     configHost,
   );
   buildConfig();
   buildAssetArea();
+  refreshPreview();
 
   openModal({
     title: frame ? `Edit frame · ${frame.name}` : 'Frame baru',

@@ -57,6 +57,10 @@ export interface FrameConfig {
   background?: string;
   mode?: 'cover' | 'contain' | 'stretch';
   opacity?: number;
+  /** Pergeseran relatif terhadap ukuran kanvas (-0.5..0.5) khusus frame gambar. */
+  offsetX?: number;
+  offsetY?: number;
+  rotate?: number;
   shadow?: boolean;
   border?: { width: number; color: string; radius: number; style: string };
 }
@@ -299,6 +303,8 @@ export interface SessionState {
   stripShadow: boolean;
   /** Efek wajah yang dipakai (id aset + posisi manual). */
   faceEffect: { id: number; asset: string; name: string; x: number; y: number; scale: number; rotate: number } | null;
+  /** Filter yang dipakai otomatis untuk jepretan/unggahan berikutnya. */
+  filterPreset: FilterPreset;
   /** Video Live Photo hasil rekaman Booth (kalau ada). */
   liveClip: Blob | null;
   liveClipFormat: 'mp4' | 'webm' | null;
